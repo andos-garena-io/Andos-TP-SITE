@@ -276,7 +276,7 @@ async function rateOk(ip) {
 
 async function cacheGet(uid, region) {
   try {
-    const key = new Request('https://ffcache.andos-ff.internal/' + uid + '/' + region);
+    const key = new Request('https://ffcache.andos-ff.internal/v2/' + uid + '/IND');
     const hit = await caches.default.match(key);
     if (!hit) return null;
     return await hit.json();
@@ -287,7 +287,7 @@ async function cacheGet(uid, region) {
 
 async function cachePut(uid, region, obj) {
   try {
-    const key = new Request('https://ffcache.andos-ff.internal/' + uid + '/' + region);
+    const key = new Request('https://ffcache.andos-ff.internal/v2/' + uid + '/IND');
     await caches.default.put(key, new Response(JSON.stringify(obj), {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + CACHE_TTL_S },
     }));
@@ -345,11 +345,10 @@ export default {
       } catch (e) {}
     }
     uid = String(uid == null ? '' : uid).trim();
-    region = String(region || 'IND').trim().toUpperCase();
+    region = 'IND';
     if (!uidOk(uid)) {
       return json({ ok: false, error: 'invalid_uid', message: 'UID must be a 6–16 digit string' }, 400, cors);
     }
-    if (!regionOk(region)) region = 'IND';
 
     const cached = await cacheGet(uid, region);
     if (cached && cached.ok) {
@@ -364,34 +363,38 @@ export default {
     const sources = [
       {
         id: 'ob55',
-        url: 'https://free-fire-info-ob55.vercel.app/player-info?uid=' + encodeURIComponent(uid) + '&region=' + encodeURIComponent(region),
-        timeout: 8000,
+        url: 'https://free-fire-info-ob55.vercel.app/player-info?uid=' + encodeURIComponent(uid) + '&region=IND',
+        timeout: 6000,
         map: function (body) { return mapDetailed(body, uid, 'ob55', nowUnix); },
       },
       {
         id: 'stargamer',
         url: starKey
-          ? ('https://stargamerff.qzz.io/accinfo?uid=' + encodeURIComponent(uid) + '&region=' + encodeURIComponent(region) + '&key=' + encodeURIComponent(starKey))
+          ? ('https://stargamerff.qzz.io/accinfo?uid=' + encodeURIComponent(uid) + '&region=IND&key=' + encodeURIComponent(starKey))
           : '',
-        timeout: 8000,
+        timeout: 6000,
         map: function (body) { return mapDetailed(body, uid, 'stargamer', nowUnix); },
       },
       {
         id: 'topuplobby',
-        url: 'https://topuplobby.com/api/player/' + encodeURIComponent(uid) + '?region=' + encodeURIComponent(region),
-        timeout: 8000,
+        url: 'https://topuplobby.com/api/player/' + encodeURIComponent(uid) + '?region=IND',
+        timeout: 6000,
         map: function (body) { return mapTopup(body, uid, nowUnix); },
       },
     ];
 
-    let lastKind = 'upstream';
-    for (let i = 0; i < sources.length; i++) {
-      const src = sources[i];
-      if (!src.url) {
-        tried.push({ source: src.id, skipped: 'no_key' });
-        continue;
-      }
+    const results = await Promise.all(sources.map(async function (src) {
+      if (!src.url) return { src: src, r: { http: 0, body: null, timeout: false, skipped: 'no_key' } };
       const r = await fetchJson(src.url, src.timeout);
+      return { src: src, r: r };
+    }));
+
+    let lastKind = 'upstream';
+    const candidates = [];
+    for (let i = 0; i < results.length; i++) {
+      const src = results[i].src;
+      const r = results[i].r;
+      if (r.skipped) { tried.push({ source: src.id, skipped: r.skipped }); continue; }
       const rec = { source: src.id, http: r.http, timeout: r.timeout };
       tried.push(rec);
       if (r.timeout) { lastKind = 'timeout'; continue; }
@@ -402,9 +405,28 @@ export default {
       }
       const mapped = src.map(r.body);
       if (!mapped) { lastKind = r.http >= 400 ? 'not_found' : 'upstream'; continue; }
+      const reg = String(mapped.region || '').toUpperCase();
+      if (reg && reg !== 'IND') { rec.rejected = 'not_ind'; continue; }
+      mapped.region = 'IND';
+      candidates.push(mapped);
+    }
+
+    function freshness(m) {
+      const last = m && m.lastLoginAt && !m.lastLoginAt.invalid ? Number(m.lastLoginAt.unix) : 0;
+      const likes = Number(m && m.likes) || 0;
+      const level = Number(m && m.level) || 0;
+      const rich = (m.guild ? 2 : 0) + (m.leader ? 1 : 0) + (m.exp ? 1 : 0);
+      return last * 1000 + likes + level * 10 + rich;
+    }
+    candidates.sort(function (a, b) { return freshness(b) - freshness(a); });
+    const mapped = candidates[0] || null;
+    if (mapped) {
+      mapped.meta = mapped.meta || {};
       mapped.meta.fallbacksTried = tried;
       mapped.meta.cache = 'miss';
-      await cachePut(uid, region, mapped);
+      mapped.meta.compared = candidates.length;
+      mapped.meta.indiaOnly = true;
+      await cachePut(uid, 'IND', mapped);
       return json(mapped, 200, cors, { cache: 'public, max-age=30' });
     }
 
