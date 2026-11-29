@@ -1,0 +1,5 @@
+name = "andos-ff"
+main = "src/index.js"
+compatibility_date = "2026-10-27"
+workers_dev = true
+account_id = "86be8437703a0bd0fca45d28f0b7b025"
