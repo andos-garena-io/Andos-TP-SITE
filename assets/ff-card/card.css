@@ -1,0 +1,32 @@
+.andos-ff-host{width:100%;margin:0 -20px 8px;max-width:none}
+.andos-ff-host *,.andos-ff-host *::before,.andos-ff-host *::after{box-sizing:border-box}
+.andos-ff-host .profile-card{position:relative;width:100%;aspect-ratio:1620/1080;container-type:inline-size;overflow:hidden;background:#fff;isolation:isolate}
+.andos-ff-host .layer{position:absolute;box-sizing:border-box}
+.andos-ff-host .image{display:block;object-fit:contain}
+.andos-ff-host .ff-bg{inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+.andos-ff-host .ff-avatar{z-index:1;left:7.222%;top:6.296%;width:13.086%;height:19.630%;object-fit:contain;background:#0f172a}
+.andos-ff-host .ff-avatarFrame{display:none;z-index:2;left:3.580%;top:0.833%;width:20.370%;height:30.556%;object-fit:contain;pointer-events:none}
+.andos-ff-host .profile-card.prime8 .ff-avatarFrame{display:block}
+.andos-ff-host .profile-card.prime8 .ff-avatar{left:6.420%;top:5.093%;width:14.691%;height:22.037%}
+.andos-ff-host .ff-cta{z-index:4;left:-2.778%;top:76.852%;width:108.827%;height:23.611%;object-fit:contain;pointer-events:auto;cursor:pointer}
+.andos-ff-host .ff-rpLabel{z-index:2;left:41.543%;top:43.426%;width:3.457%;height:5.185%;object-fit:contain}
+.andos-ff-host .ff-brRankIcon{z-index:2;left:14.753%;top:31.296%;width:6.605%;height:9.907%;object-fit:contain}
+.andos-ff-host .ff-csRankIcon{z-index:2;left:14.630%;top:44.630%;width:6.605%;height:9.907%;object-fit:contain}
+.andos-ff-host .text{z-index:3;font-family:Inter,"Apple Symbols","Segoe UI Symbol",Arial,Helvetica,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-synthesis:none;font-variant-numeric:lining-nums tabular-nums}
+.andos-ff-host .ff-name{left:41.049%;top:7.130%;width:47.901%;font-size:3.210cqw;color:#10182d;font-weight:800;line-height:1.2;text-align:left}
+.andos-ff-host .ff-uid{left:45.494%;top:18.796%;width:16.728%;font-size:1.975cqw;color:#1e2a4a;font-weight:700;line-height:1.2;text-align:left}
+.andos-ff-host .ff-genderRank{left:52.407%;top:27.685%;width:14.877%;font-size:1.605cqw;color:#1e2a4a;font-weight:800;line-height:1.2;text-align:left}
+.andos-ff-host .ff-rank{left:6.790%;top:34.167%;width:8.889%;font-size:1.481cqw;color:#10182d;font-weight:800;line-height:1.05;text-align:left;white-space:pre-line;text-shadow:0 .062cqw .123cqw rgba(15,23,42,.28)}
+.andos-ff-host .ff-rp{left:52.716%;top:43.611%;width:29.506%;font-size:2.716cqw;color:#000;font-weight:600;line-height:1.2;text-align:right}
+.andos-ff-host .ff-cs{left:6.728%;top:47.500%;width:8.889%;font-size:1.481cqw;color:#10182d;font-weight:800;line-height:1.05;text-align:left;white-space:pre-line;text-shadow:0 .062cqw .123cqw rgba(15,23,42,.28)}
+.andos-ff-host .ff-joined{left:47.654%;top:54.722%;width:10.247%;font-size:1.358cqw;color:#334155;font-weight:600;line-height:1.2}
+.andos-ff-host .ff-lastSeen{left:70.494%;top:54.722%;width:15.988%;font-size:1.296cqw;color:#166534;font-weight:600;line-height:1.2}
+.andos-ff-host .ff-level{left:18.889%;top:66.852%;width:9.259%;font-size:2.469cqw;color:#10182d;font-weight:700;line-height:1.2}
+.andos-ff-host .ff-likes{left:46.111%;top:67.222%;width:12.346%;font-size:2.469cqw;color:#10182d;font-weight:700;line-height:1.2}
+.andos-ff-host .ff-guild{left:70.802%;top:67.963%;width:19.877%;font-size:1.975cqw;color:#10182d;font-weight:700;line-height:1.2}
+.andos-ff-host .ff-csStars{z-index:2;left:14.630%;top:51.759%;width:6.667%;height:2.222%;overflow:hidden}
+.andos-ff-host .ff-csStars[hidden]{display:none}
+.andos-ff-host .ff-csStarNum{z-index:3;left:21.5%;top:51.4%;width:10%;font-size:1.36cqw;color:#10182d;font-weight:900;line-height:1.2;display:none}
+.andos-ff-host .ff-csStarNum.is-on{display:block}
+.andos-ff-host .stars-inner{position:absolute;left:0;top:0;width:100%;height:100%}
+.andos-ff-host .stars-inner img{position:absolute;top:6%;width:19.531%;height:87.9%;object-fit:contain;display:block}
