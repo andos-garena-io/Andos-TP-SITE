@@ -173,7 +173,7 @@ const MAIN_LOGO_URL="https://cdn.jsdelivr.net/gh/CIDHARIOM/ANDOS-VS-0.172.1919@m
                 `).join("")}
             </div>
         `}function Footer(){return`
-            <footer class="w-full leading-none home-foot" style="background:#ffffff;">
+            <footer class="w-full leading-none home-foot andos-bottom-flush" style="background:#ffffff;">
                 <div class="andos-trust-video-strip">
                     <img src="https://cdn.jsdelivr.net/gh/CIDHARIOM/ANDOS-VS-0.172.1919@main/assets/photos/trust-video-1.png" alt="Trusted by over 3 Cr Indians" draggable="false">
                     <button type="button" class="andos-trust-video-hit" onclick="openTrustVideo()" aria-label="Play trusted video"></button>

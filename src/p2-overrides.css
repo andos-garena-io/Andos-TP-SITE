@@ -22,18 +22,55 @@
 /* P3: backdrop-filter strip from scrolling cards (glass nav + fixed overlays untouched) */
 .gaming-hero-card,.ios-home-live-ticker,.home-carousel.pixel-carousel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* NAVHIDE-FIX: page sections end above fixed #bottomNav (65px exact + safe-area) */
-#pageSlider .page-section{padding-bottom:calc(65px + env(safe-area-inset-bottom))!important}
+/* ===== ANDOS BOTTOM-LAYOUT SYSTEM (single source of truth — NAVHIDE/TXNHIDE/CRAWLHIDE replaced) =====
+   Measured #bottomNav: padding 8px+8px + .bnav-item 48px + border-top 1px = 65px (+ safe-area).
+   Rule: scroll content gets EXACTLY ONE bottom clearance; inner wrappers carry none;
+   .andos-bottom-flush = zero gap (art/footer seedha nav se judta hai);
+   html[data-andos-page] = full bg chain pins (zero white bleed). */
+:root{
+  --andos-safe-bottom:env(safe-area-inset-bottom,0px);
+  --andos-bnav-h:65px;
+}
+/* (1) In-slider pages: one clearance on the section = exact nav height + safe */
+#pageSlider .page-section{padding-bottom:calc(var(--andos-bnav-h) + var(--andos-safe-bottom))!important}
+/* (2) Sub-pages outside the slider (leaderboard/transactions/loyalty/activity/support/search/editprofile/category/...):
+   one clearance on the page container (legacy andos3 110px blanket ko specificity se harata hai) */
+main.andos-main>*:not(#pageSlider){padding-bottom:calc(var(--andos-bnav-h) + var(--andos-safe-bottom))!important}
+/* (3) Legacy 110/120px nav pads on wrappers INSIDE sections = stacked double -> retired to 0
+   (andos3/andos5 blanket nav pads + NAVHIDE stacking khatam; design pads jaise xplore 28px safe) */
+#pageSlider .page-section .od-page,
+#pageSlider .page-section .wal-page,
+#pageSlider .page-section .pf-page{padding-bottom:0!important}
+/* (4) Flush bottom elements: zero gap — bottom-connected art/footer connects to #bottomNav edge */
+.andos-shell footer.andos-bottom-flush{padding-bottom:0!important}
+/* (5) Zero white bleed: html/body/#app/shell/active section share the exact page color */
+html[data-andos-page=wallet],
+html[data-andos-page=wallet] body,
+html[data-andos-page=wallet] #app,
+html[data-andos-page=wallet] #app .andos-shell,
+html[data-andos-page=wallet] #pageSlider,
+html[data-andos-page=wallet] #pageSlider .page-section[data-sec=wallet],
+html[data-andos-page=wallet] .wal-page{
+  background-color:#2e1065!important}
+html[data-andos-page=account],
+html[data-andos-page=account] body,
+html[data-andos-page=account] #app,
+html[data-andos-page=account] #app .andos-shell,
+html[data-andos-page=account] #pageSlider .page-section[data-sec=account]{
+  background-color:#fff7ed!important}
+html[data-andos-page=transactions],
+html[data-andos-page=transactions] body,
+html[data-andos-page=transactions] #app,
+html[data-andos-page=transactions] #app .andos-shell{
+  background-color:#f6f7fb!important}
+html[data-andos-page=leaderboard],
+html[data-andos-page=leaderboard] body,
+html[data-andos-page=leaderboard] #app,
+html[data-andos-page=leaderboard] #app .andos-shell{
+  background-color:#fafafa!important}
 
 /* NOTIF-REMOVE: profile top faltu notification card hatao (user order) */
 #notifToggleCard{display:none!important}
-
-/* TXNHIDE-FIX: bhari transactions list ka aakhri hissa nav ke upar rahe (latent navhide) */
-.txn-list{padding-bottom:calc(65px + env(safe-area-inset-bottom))!important}
-
-/* CRAWLHIDE-FIX: leaderboard/loyalty/trust-sheet bottoms nav ke upar rahen (exhaustive crawl v2) */
-.lb-table{padding-bottom:calc(65px + env(safe-area-inset-bottom))!important}
-.loyalty-market-page{padding-bottom:calc(65px + env(safe-area-inset-bottom))!important}
 .p2-sheet:has(#p2GoSupport2){padding-bottom:calc(85px + env(safe-area-inset-bottom))!important}
 
 /* Failed payments — obvious from the transaction list */

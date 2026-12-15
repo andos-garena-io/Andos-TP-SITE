@@ -469,19 +469,7 @@ try {
   };
 } catch (_) {}
 
-/* ================= P18: third-party image fallback ================= */
-try {
-  document.addEventListener("error", function (ev) {
-    try {
-      var t = ev.target;
-      if (!t || t.tagName !== "IMG" || t.dataset.p2fb) return;
-      var s = t.currentSrc || t.src || "";
-      if (!s || s.indexOf("data:") === 0) return;
-      t.dataset.p2fb = "1";
-      t.src = new URL("assets/app-icon/logo-192.png", location.href).href;
-    } catch (_) {}
-  }, true);
-} catch (_) {}
+
 
 /* ================= P3: tab-switch scroll restore + media/vfx lifecycle ================= */
 var P3_MAINS = ["home", "categories", "orders", "wallet", "account"];
@@ -701,40 +689,99 @@ p2log("boot-ok");
   } catch (_) {}
 })();
 
-/* __p2ImgGuard (local-first fix): tooti tasveer kabhi mat dikhao.
-   capture-phase me har IMG error pakdo -> 1 retry (cache-bust, 1.2s) ->
-   phir bhi fail -> SVG tile (broken-icon impossible). Namespace: __p2* only. */
+/* __p2ImgGuard v2 — CLEAN REPLACEMENT (P18 logo-fallback + SVG-tile art hataya):
+   Broken content image -> max 1 cache-bust retry (p2r=1) -> phir bhi fail ya
+   sweep me complete && naturalWidth===0 -> img display:none !important; agar uska
+   immediate parent sirf-media wrapper ho (koi visible text/button/input nahi) to
+   parent bhi collapse -> content neeche flow, zero blank box, zero fallback art.
+   EXEMPT: avatars/essential icons (data-live-avatar, data-bnav-dp, .avatar slots) —
+   unka apna initials/generated-avatar handling rehta hai (header/nav kabhi nahi tootta).
+   Template ki designed chains (data-fallback-src / data-fallbacks / inline onerror)
+   ko guard chhutta hai — chain khud swap/hide karti hai; sweep unhe bhi final-fail
+   par collapse karta hai agar abhi bhi visible + dead hain.
+   render()/Idiomorph patch ke baad: collapsed img naye src par load ho jaye to
+   un-collapse (valid loading image kabhi hidden nahi rehti).
+   Namespace: __p2* only (src/OWNERSHIP.md). */
 (function () {
-  var SVG_TILE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="240">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>' +
-    '<rect width="800" height="240" rx="28" fill="url(#g)"/>' +
-    '<circle cx="400" cy="96" r="40" fill="#ffffff" opacity="0.25"/>' +
-    '<text x="400" y="112" font-size="44" text-anchor="middle" fill="#ffffff">A</text>' +
-    '<text x="400" y="170" font-size="26" text-anchor="middle" fill="#ffffff" opacity="0.9">ANDOS</text>' +
-    '</svg>');
+  if (window.__p2ImgGuardV2) return; window.__p2ImgGuardV2 = 1;
+  var EXEMPT = [
+    'img[data-live-avatar]', 'img[data-bnav-dp]', 'img.avatar', '.avatar img',
+    '.bnav-ava img', '.andos-avatar-btn img', '.andos-dp-metal img',
+    '.sb-ava img', '.pf-ava img', '.ig-ava-wrap img',
+    '.profile-neon-avatar-inner img'
+  ].join(',');
+  function isExempt(img) { try { return img.matches(EXEMPT); } catch (_) { return false; } }
   function isData(u) { return !u || u.indexOf('data:') === 0; }
-  function heal(img, retried) {
+  function ownChain(img) {
+    try { return !!(img.dataset.fallbackSrc || img.dataset.fallbacks || img.getAttribute('onerror')); }
+    catch (_) { return false; }
+  }
+  function mediaOnly(el) {
     try {
-      if (retried && !isData(img.src)) {
-        var s = img.src;
+      if (!el || el === document.body || el === document.documentElement) return false;
+      var tag = el.tagName;
+      if (tag === 'A' || tag === 'BUTTON' || tag === 'LABEL') return false;
+      if (el.querySelector('button,input,select,textarea,label,a,iframe,canvas')) return false;
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { if (n.nodeValue && n.nodeValue.trim()) return false; }
+      var kids = el.children, MEDIA = { IMG: 1, VIDEO: 1, PICTURE: 1, SVG: 1, SOURCE: 1, BR: 1 };
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (MEDIA[k.tagName]) continue;
+        if (getComputedStyle(k).display !== 'none') return false;
+      }
+      return !!el.querySelector('img,video,picture,svg');
+    } catch (_) { return false; }
+  }
+  function collapse(img) {
+    try {
+      if (img.dataset.p2Ig === 'gone') return;
+      img.dataset.p2Ig = 'gone';
+      img.style.setProperty('display', 'none', 'important');
+      var p = img.parentElement;
+      if (p && !p.dataset.p2IgGone && mediaOnly(p)) {
+        p.dataset.p2IgGone = '1';
+        p.style.setProperty('display', 'none', 'important');
+      }
+    } catch (_) {}
+  }
+  function retryOrCollapse(img) {
+    try {
+      var s = img.currentSrc || img.src || '';
+      if (!isData(s)) {
         img.dataset.p2Ig = 'retried';
         var sep = s.indexOf('?') >= 0 ? '&' : '?';
-        setTimeout(function () { try { if (img.naturalWidth > 0) return; img.src = s + sep + 'p2r=1'; } catch (_) {} }, 1200);
+        setTimeout(function () {
+          try {
+            if (img.dataset.p2Ig === 'gone' || img.naturalWidth > 0) return;
+            img.src = s + sep + 'p2r=1';
+          } catch (_) {}
+        }, 1200);
         return;
       }
-      img.dataset.p2Ig = 'done';
-      if (img.width <= 2 && img.height <= 2) { img.style.display = 'none'; return; }
-      img.src = SVG_TILE;
-      img.style.objectFit = 'cover';
     } catch (_) {}
+    collapse(img);
   }
   function onErr(e) {
     try {
       var t = e && e.target;
-      if (!t || t.tagName !== 'IMG' || t.dataset.p2Ig === 'done') return;
-      heal(t, t.dataset.p2Ig !== 'retried');
+      if (!t || t.tagName !== 'IMG') return;
+      if (isExempt(t)) return;
+      if (ownChain(t)) return;
+      if (t.dataset.p2Ig === 'retried') { collapse(t); return; }
+      if (t.dataset.p2Ig === 'gone') return;
+      retryOrCollapse(t);
+    } catch (_) {}
+  }
+  function onLoad(e) {
+    try {
+      var t = e && e.target;
+      if (!t || t.tagName !== 'IMG' || t.dataset.p2Ig !== 'gone') return;
+      if (!(t.naturalWidth > 0)) return;
+      t.dataset.p2Ig = '';
+      t.style.removeProperty('display');
+      var p = t.parentElement;
+      if (p && p.dataset.p2IgGone) { p.dataset.p2IgGone = ''; p.style.removeProperty('display'); }
     } catch (_) {}
   }
   function sweep() {
@@ -742,12 +789,17 @@ p2log("boot-ok");
       var imgs = document.querySelectorAll('img');
       for (var i = 0; i < imgs.length; i++) {
         var im = imgs[i];
-        if (im.complete && im.naturalWidth === 0 && !isData(im.src) && !im.dataset.p2Ig) heal(im, true);
+        if (isExempt(im) || im.dataset.p2Ig === 'gone') continue;
+        if (!im.complete || im.naturalWidth > 0 || isData(im.src)) continue;
+        if (im.hidden || getComputedStyle(im).display === 'none') continue;
+        if (im.dataset.p2Ig !== 'retried') retryOrCollapse(im);
+        else collapse(im);
       }
     } catch (_) {}
   }
   try {
     document.addEventListener('error', onErr, true);
+    document.addEventListener('load', onLoad, true);
     setTimeout(sweep, 2500);
     setTimeout(sweep, 12000);
   } catch (_) {}
