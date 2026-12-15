@@ -37,3 +37,28 @@ Doosri layer sirf **padh** sakti hai (`typeof`-guard ke saath) — **likh nahi s
 
 Ek subtree ka ek writer: `#app` shell = andos6 · splash overlay = andos4/5 · toasts = `renderToasts()`
 · P2 overlay pages = p2-overrides · video nodes = morph SKIP (koi morph nahi).
+
+---
+
+# CLEAN REPLACEMENT POLICY (NO DEAD CODE / NO STACKING)
+
+> **MANDATORY for every future AI agent and developer.** Ye niyam scanner ki tarah
+> hard nahi hai, lekin review me iske bina koi change ACCEPT nahi hoga.
+
+1. **Replace in place, never stack:** Kisi bhi feature, UI block, function, CSS/JS
+   file ya media asset ko update/fix/redesign karte waqt purana implementation
+   **seedha badlo** — obsolete code ke upar naya code mat layer karo.
+
+2. **Complete removal in the same commit:** Jab kisi file, hashed bundle, image,
+   video ka naya version purane ko supersede kare, to **usi commit me** purana
+   file/code permanently delete karo. ("baad me saaf karenge" MANA hai.)
+
+3. **No "just in case" leftovers:** Working tree me commented-out dead blocks,
+   `_old` / `_unused` functions, ya duplicate `-v1`/`-v2` assets mat chhodo.
+
+4. **Git history is the backup:** Koi pura feature/file wapas chahiye to
+   **git commit history se recover karo** — live repo me dead copies rakhne se nahi.
+
+**Enforcement:** Review me har reviewer yeh 4 check karega. `npm run build --write`
+ke baad `assets/` me koi bhi unreferenced hashed file = policy violation (build
+purani file khud delete karta hai — use hi rehne do, manually wapas mat lao).

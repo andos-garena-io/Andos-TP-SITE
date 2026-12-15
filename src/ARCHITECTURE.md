@@ -10,11 +10,11 @@
 | `andos3` | 1.5KB | Service-Worker registration |
 | `andos4` | 8.3KB | splash + status-bar engine (`__andosSplashActive`) |
 | `andos5` | 3.1KB | splash overlay + video |
-| `andos6` | 764KB | **THE APP** — pages, `render()`, Firestore, listeners, timers |
+| `andos6` | 741KB | **THE APP** — pages, `render()`, Firestore, listeners, timers (live: `andos6.370b37e0.js`) |
 | `andos-tg-actions` | 2.7KB | Telegram Fail → local wallet-refund marking |
 | `morph-rt` | 11.7KB | render fork runtime (idiomorph + callbacks + stats) |
-| `p2-overrides` | 33KB | P2/P3/deepfix/vidfix overrides (eses `src/` me) |
-| `sw.js` | 4.7KB | SW v37 — HTML hamesha fresh (`no-store`), media versioned-cache |
+| `p2-overrides` | 37KB | P2/P3/deepfix/vidfix overrides (eses `src/` me) |
+| `sw.js` | 5.4KB | SW v39 — HTML hamesha fresh (`no-store`), media versioned-cache |
 | `api/telegram.js` | 14KB | Telegram webhook (serverless, CJS — `package.json` me `type:module` MAT lagao) |
 | `bug-v1.0.html` | 70KB | **FROZEN** F1F2 archive (noindex) — kabhi mat badlo |
 
