@@ -22,28 +22,34 @@
 /* P3: backdrop-filter strip from scrolling cards (glass nav + fixed overlays untouched) */
 .gaming-hero-card,.ios-home-live-ticker,.home-carousel.pixel-carousel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* ===== ANDOS BOTTOM-LAYOUT SYSTEM (single source of truth — NAVHIDE/TXNHIDE/CRAWLHIDE replaced) =====
+/* ===== ANDOS BOTTOM-LAYOUT SYSTEM v2 (single source of truth — NAVHIDE/TXNHIDE/CRAWLHIDE replaced) =====
    Measured #bottomNav: padding 8px+8px + .bnav-item 48px + border-top 1px = 65px (+ safe-area).
-   Rule: scroll content gets EXACTLY ONE bottom clearance; inner wrappers carry none;
-   .andos-bottom-flush = zero gap (art/footer seedha nav se judta hai);
-   html[data-andos-page] = full bg chain pins (zero white bleed). */
+   Rule: scroll content gets EXACTLY ONE bottom clearance + a 16px breathing cushion in the
+   page's own bg color (content kabhi nav ke peeche nahi; nav se bilkul chipka bhi nahi);
+   inner wrappers carry none (footer apna pad nahi rakhta — parent section deta hai);
+   html[data-andos-page] = full bg chain pins incl. background-image:none (zero bleed). */
 :root{
   --andos-safe-bottom:env(safe-area-inset-bottom,0px);
   --andos-bnav-h:65px;
+  --andos-bnav-clear:calc(var(--andos-bnav-h) + var(--andos-safe-bottom) + 16px);
 }
-/* (1) In-slider pages: one clearance on the section = exact nav height + safe */
-#pageSlider .page-section{padding-bottom:calc(var(--andos-bnav-h) + var(--andos-safe-bottom))!important}
+/* (1) In-slider pages: ONE clearance = nav height + safe + 16px cushion */
+#pageSlider .page-section{padding-bottom:var(--andos-bnav-clear)!important}
 /* (2) Sub-pages outside the slider (leaderboard/transactions/loyalty/activity/support/search/editprofile/category/...):
    one clearance on the page container (legacy andos3 110px blanket ko specificity se harata hai) */
-main.andos-main>*:not(#pageSlider){padding-bottom:calc(var(--andos-bnav-h) + var(--andos-safe-bottom))!important}
+main.andos-main>*:not(#pageSlider){padding-bottom:var(--andos-bnav-clear)!important}
 /* (3) Legacy 110/120px nav pads on wrappers INSIDE sections = stacked double -> retired to 0
    (andos3/andos5 blanket nav pads + NAVHIDE stacking khatam; design pads jaise xplore 28px safe) */
 #pageSlider .page-section .od-page,
 #pageSlider .page-section .wal-page,
 #pageSlider .page-section .pf-page{padding-bottom:0!important}
-/* (4) Flush bottom elements: zero gap — bottom-connected art/footer connects to #bottomNav edge */
-.andos-shell footer.andos-bottom-flush{padding-bottom:0!important}
-/* (5) Zero white bleed: html/body/#app/shell/active section share the exact page color */
+/* (4) Footer: zero own pad/margin — sirf parent .page-section ka single clearance (+16 cushion)
+   lagu hota hai. (Broken .andos-bottom-flush rule — footer ko nav ke neeche dhakel raha tha —
+   yahan replace hui. andos5 ki legacy footer pad (64+16) bhi yahi khatam.) */
+#pageSlider .page-section footer{padding-bottom:0!important;margin-bottom:0!important}
+/* (5) Zero bleed: html/body/#app/shell/active section share the exact page color
+   AND their legacy gradient/white background-IMAGES are killed (andos1 ka
+   html,body,#app linear-gradient varna pull-time par light band banata hai) */
 html[data-andos-page=wallet],
 html[data-andos-page=wallet] body,
 html[data-andos-page=wallet] #app,
@@ -68,6 +74,32 @@ html[data-andos-page=leaderboard] body,
 html[data-andos-page=leaderboard] #app,
 html[data-andos-page=leaderboard] #app .andos-shell{
   background-color:#fafafa!important}
+html[data-andos-page=wallet] body,
+html[data-andos-page=wallet] #app,
+html[data-andos-page=wallet] #app .andos-shell,
+html[data-andos-page=wallet] #pageSlider,
+html[data-andos-page=wallet] #pageSlider .page-section[data-sec=wallet],
+html[data-andos-page=account] body,
+html[data-andos-page=account] #app,
+html[data-andos-page=account] #app .andos-shell,
+html[data-andos-page=account] #pageSlider .page-section[data-sec=account],
+html[data-andos-page=transactions] body,
+html[data-andos-page=transactions] #app,
+html[data-andos-page=transactions] #app .andos-shell,
+html[data-andos-page=transactions] #pageSlider .page-section[data-sec=transactions],
+html[data-andos-page=leaderboard] body,
+html[data-andos-page=leaderboard] #app,
+html[data-andos-page=leaderboard] #app .andos-shell,
+html[data-andos-page=leaderboard] #pageSlider .page-section[data-sec=leaderboard]{
+  background-image:none!important}
+/* (6) Wallet: gradient FULL-height + bottom edge blends into #2e1065 (no sharp line/void
+   on pull; gradient kabhi beech me khatam nahi hoti) */
+#pageSlider .page-section[data-sec=wallet] .wal-page{
+  min-height:100dvh!important;
+  background-image:linear-gradient(180deg,#efeafc,#f4f2fb 55%,#f8f5ff calc(100% - 96px),#2e1065)!important;
+  background-color:#2e1065!important}
+/* (7) Wallet nav seam: hard black border-top ko soft white line me badlo (dark #2e1065 par) */
+html[data-andos-page=wallet] #bottomNav{border-top-color:rgba(255,255,255,.14)!important}
 
 /* NOTIF-REMOVE: profile top faltu notification card hatao (user order) */
 #notifToggleCard{display:none!important}

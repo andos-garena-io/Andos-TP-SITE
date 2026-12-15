@@ -72,20 +72,33 @@ try {
         if (rs && String(cur() || "") === String(rs.p) && (rs.y > 0 || rs.sc)) {
           var navFresh = false;
           try { navFresh = (Date.now() - (W.__andosNavTapT || 0)) < 1200; } catch (_) {}
-          if (!navFresh) {
+          /* navFresh = nav ke turant baad RS skip (tab-tap = top par shuru). LEKIN agar
+             user nav ke BAAD scroll kar chuka hai (__p2LastAct > __andosNavTapT) to uska
+             position sacred hai — skip mat karo (warna swap-clamp 0 par stuck = snap-to-top). */
+          var userScrolledAfterNav = false;
+          try { userScrolledAfterNav = (W.__p2LastAct || 0) > (W.__andosNavTapT || 0); } catch (_) {}
+          if (!navFresh || userScrolledAfterNav) {
             var rsy = rs.y || 0, rssc = !!rs.sc, rsp = String(rs.p);
             var applyRS = function () {
               try {
                 var sec = document.querySelector('.page-section[data-sec="' + rsp + '"]');
                 var m = document.querySelector("main.andos-main");
-                if (sec && sec.scrollHeight > sec.clientHeight + 2) sec.scrollTop = rsy;
-                else if (m && m.scrollHeight > m.clientHeight + 2) m.scrollTop = rsy;
+                var host = null, live = 0;
+                if (sec && sec.scrollHeight > sec.clientHeight + 2) { host = sec; live = sec.scrollTop; }
+                else if (m && m.scrollHeight > m.clientHeight + 2) { host = m; live = m.scrollTop; }
+                if (!host) return;                       /* layout ready nahi — retry neeche guarded hai */
+                if (live > 2 && live !== rsy) return;    /* user ne capture ke baad scroll kar liya — uska position hi sahi hai (SNAP-BACK GUARD) */
+                W.__p2SelfScroll = true;
+                host.scrollTop = rsy;
+                setTimeout(function () { try { W.__p2SelfScroll = false; } catch (_) {} }, 80);
                 var n = document.querySelector("nav.glass-nav");
                 if (n && rssc) n.classList.add("is-scrolled");
                 if (typeof W.syncHomeHeroNav === "function") { try { W.syncHomeHeroNav(rsy); } catch (_) {} }
               } catch (_) {}
             };
-            applyRS(); requestAnimationFrame(applyRS); setTimeout(applyRS, 250);
+            /* single immediate pass + guarded layout retries — NO unguarded 250ms re-apply
+               (woh user ke fresh scroll ko stale y par wapas kheenchta tha = snap-back) */
+            applyRS(); requestAnimationFrame(applyRS); setTimeout(applyRS, 120); setTimeout(applyRS, 350);
             return;
           }
         }
@@ -97,18 +110,41 @@ try {
         try {
           var sec = document.querySelector('.page-section[data-sec="' + p + '"]');
           var m = document.querySelector("main.andos-main");
-          if (sec && sec.scrollHeight > sec.clientHeight + 2) sec.scrollTop = y;
-          else if (m && m.scrollHeight > m.clientHeight + 2) m.scrollTop = y;
+          var host = null, live = 0;
+          if (sec && sec.scrollHeight > sec.clientHeight + 2) { host = sec; live = sec.scrollTop; }
+          else if (m && m.scrollHeight > m.clientHeight + 2) { host = m; live = m.scrollTop; }
+          if (!host) return;
+          if (live > 2 && live !== y) return;           /* user already owns the position — no snap-back */
+          W.__p2SelfScroll = true;
+          host.scrollTop = y;
+          setTimeout(function () { try { W.__p2SelfScroll = false; } catch (_) {} }, 80);
           var n = document.querySelector("nav.glass-nav");
           if (n && y > 10) n.classList.add("is-scrolled");
           if (typeof W.syncHomeHeroNav === "function") { try { W.syncHomeHeroNav(y); } catch (_) {} }
           if (typeof W.__andosApplyStatus === "function") { try { W.__andosApplyStatus(); } catch (_) {} }
         } catch (_) {}
       };
-      apply(); requestAnimationFrame(apply); setTimeout(apply, 250);
+      apply(); requestAnimationFrame(apply); setTimeout(apply, 120); setTimeout(apply, 350);
     } catch (_) {}
   };
 } catch (e) { p2log("restore-wrap-fail"); }
+
+/* ================= P10: scroll ownership (user gesture = sacred) =================
+   __p2LastAct  = last user MOVEMENT (touchmove/wheel/scroll) — isse andos6 ka render()
+                  background-timer re-render ko gesture ke beech me chalne se rokta hai.
+   __p2LastTouch = last touchstart (spec: touch tracking; nav-tap ko block nahi karta).
+   __p2SelfScroll = restore ke apne scrollTop writes — user-activity me count NAHI hote.
+   Restore side: live-guard (upar) kabhi user ka fresh position overwrite nahi karta. */
+try {
+  W.__p2LastAct = 0;
+  W.__p2LastTouch = 0;
+  W.__p2SelfScroll = false;
+  var __p2MarkAct = function () { try { if (!W.__p2SelfScroll) W.__p2LastAct = Date.now(); } catch (_) {} };
+  document.addEventListener("touchstart", function () { try { W.__p2LastTouch = Date.now(); } catch (_) {} }, { capture: true, passive: true });
+  document.addEventListener("touchmove", __p2MarkAct, { capture: true, passive: true });
+  document.addEventListener("wheel", __p2MarkAct, { capture: true, passive: true });
+  document.addEventListener("scroll", __p2MarkAct, { capture: true, passive: true });
+} catch (_) {}
 
 /* ================= P6: single identity ================= */
 try { if (typeof NAV_ROOT_TABS !== "undefined" && NAV_ROOT_TABS.indexOf("account") === -1) NAV_ROOT_TABS.push("account"); } catch (e) {}

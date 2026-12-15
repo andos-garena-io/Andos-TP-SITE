@@ -1,15 +1,13 @@
 /* ANDOS Production Service Worker v3 — Cache Versioning, Legacy PWA Auto-Purge & Fresh HTML Guarantee */
-const CACHE_VERSION = 'v39';
+const CACHE_VERSION = 'v40';
 const STATIC_MEDIA_CACHE = 'andos-media-' + CACHE_VERSION;
 const IMG_CACHE = 'andos-img-' + CACHE_VERSION;
-const APP_BUILD_ID = 'andos-v3-20261120g2';
+const APP_BUILD_ID = 'andos-v3-20261230a';
 const PRECACHE_MEDIA = [
   './assets/videos/splash-loading.mp4',
   './assets/app-icon/logo-192.png',
   './assets/app-icon/logo-512.png'
 ];
-
-const ackedClients = new Set();
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -29,6 +27,10 @@ self.addEventListener('install', (event) => {
 });
 
 async function notifyAndUpgradeClients() {
+  // Sirf notify — KABHI client ko zabardasti navigate/reload mat karo: standalone PWA ke boot/render ke
+  // beech me forced navigation = white flash + erratic reload (old behavior, removed).
+  // Upgrade ka decision client ke paas hai (andos3 o(): boot complete + #app content
+  // dikh raha ho tabhi reload, session me ek baar).
   try {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
@@ -40,20 +42,6 @@ async function notifyAndUpgradeClients() {
           buildId: APP_BUILD_ID
         });
       } catch (e) {}
-    }
-
-    // Wait briefly for modern clients to ACK; auto-navigate any ancient client still stuck on pre-v3 cached HTML!
-    if (windows.length > 0) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      for (const client of windows) {
-        if (!ackedClients.has(client.id)) {
-          try {
-            if (typeof client.navigate === 'function' && client.url && client.url.startsWith(self.location.origin)) {
-              client.navigate(client.url).catch(() => {});
-            }
-          } catch (e) {}
-        }
-      }
     }
   } catch (e) {}
 }
@@ -82,12 +70,6 @@ self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
-    return;
-  }
-  if (data.type === 'ANDOS_CLIENT_ACK' && event.source && event.source.id) {
-    if (data.buildId === APP_BUILD_ID) {
-      ackedClients.add(event.source.id);
-    }
     return;
   }
   if (data.type === 'ANDOS_SW_STATUS' && event.source) {
