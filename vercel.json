@@ -161,14 +161,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [
         {
           "type": "host",
           "value": "andostosites.vercel.app"
         }
       ],
-      "destination": "https://andos.space/:path*",
+      "destination": "https://andos.space/:path",
       "permanent": true
     },
     {
