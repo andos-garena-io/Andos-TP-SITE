@@ -53,8 +53,26 @@ export default async function middleware(request) {
     if (!res.ok) return; // fail-open
 
     let html = await res.text();
-    html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + canon + '$2');
-    html = html.replace(/(<meta name="twitter:url" content=")[^"]*(")/, '$1' + canon + '$2');
+    // Referral/compact card: square og-logo (512) + summary card + classic
+    // referral title/description — share cards shrunk layout me rehte hain.
+    const LOGO = 'https://andos.space/og-logo.png?v=2';
+    const R_TITLE = 'ANDOS - Your Digital Space | Instant Gaming Top-Ups';
+    const R_DESC = 'Instant Free Fire Diamonds, BGMI UC, Live Deals &amp; 24/7 Automated Delivery.';
+    const swap = (re, val) => {
+      html = html.replace(re, (m, a, b) => a + val + b);
+    };
+    swap(/(<meta property="og:url" content=")[^"]*(")/, canon);
+    swap(/(<meta name="twitter:url" content=")[^"]*(")/, canon);
+    swap(/(<meta property="og:image" content=")[^"]*(")/, LOGO);
+    swap(/(<meta property="og:image:secure_url" content=")[^"]*(")/, LOGO);
+    swap(/(<meta property="og:image:width" content=")[^"]*(")/, '512');
+    swap(/(<meta property="og:image:height" content=")[^"]*(")/, '512');
+    swap(/(<meta property="og:title" content=")[^"]*(")/, R_TITLE);
+    swap(/(<meta property="og:description" content=")[^"]*(")/, R_DESC);
+    swap(/(<meta name="twitter:card" content=")[^"]*(")/, 'summary');
+    swap(/(<meta name="twitter:image" content=")[^"]*(")/, LOGO);
+    swap(/(<meta name="twitter:title" content=")[^"]*(")/, R_TITLE);
+    swap(/(<meta name="twitter:description" content=")[^"]*(")/, R_DESC);
     const inject = '<meta name="andos:ref" content="' + esc(ref) + '">';
     html = html.includes('<head>') ? html.replace('<head>', '<head>' + inject) : inject + html;
 
