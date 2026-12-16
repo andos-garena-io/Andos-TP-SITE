@@ -438,6 +438,21 @@ try {
     }
     if (!t._back) __p2SaveScroll(); else W.__p2LastWasBack = true;
     var r = __navOrig(e, t);
+    /* P11 (tab-switch reset): forward nav par incoming section hamesha top par —
+       display:none se bacha stale scrollTop (kabhi 329, kabhi 0 = racy state) khatam.
+       Stale render-snapshot bhi drop warna delayed applyRS purani position wapas laayega. */
+    if (!t._back) {
+      try {
+        var __np = cur();
+        var __ns = __np && document.querySelector('.page-section[data-sec="' + __np + '"]');
+        if (__ns && __ns.scrollTop > 0) { __ns.scrollTop = 0; }
+        else if (!__ns) {
+          var __nm = document.querySelector('main.andos-main');
+          if (__nm && __nm.scrollHeight > __nm.clientHeight + 2 && __nm.scrollTop > 0) { __nm.scrollTop = 0; }
+        }
+        if (W.__andosRS && String(W.__andosRS.p || "") === String(__np || "")) { W.__andosRS = null; }
+      } catch (_) {}
+    }
     try { W.__p3TabSync(prev, !!t._back); } catch (_) {}
     if (!t._back) { try { W.__p2HistPush(); } catch (_) {} }
     try { if (cur() === "account") __p2EnsureNotifCard(); } catch (_) {}
@@ -564,7 +579,10 @@ W.__p3TabSync = function (prev, isBack) {
     var now = cur();
     __p3MediaSync(now);
     __p3VfxSync(now);
-    if (P3_MAINS.indexOf(now) !== -1 && !(prev === now && !isBack)) __p3RestoreTab(now);
+    /* spec (tab-switch reset): forward nav = hamesha clean top-par reset.
+       P3 restore SIRF back-nav par — pehle forward par bhi stale __p2Saved lagata
+       tha (tour-scroll wapas aa jata tha = glitch). */
+    if (P3_MAINS.indexOf(now) !== -1 && isBack) __p3RestoreTab(now);
   } catch (_) {}
 };
 
