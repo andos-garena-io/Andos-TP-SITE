@@ -537,12 +537,12 @@ function renderDynamicServiceHeader(e,t,a){const n=e.id,i=getServiceLogoUrl(n),o
 <div class="ff-trailer-center"><span class="ff-trailer-smoke"><button type="button" id="ffOpenTrailer" class="ff-trailer-btn" aria-label="Play Free Fire trailer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><polygon points="7,4 20,12 7,20"></polygon></svg><span>Trailer</span></button></span></div>
 <video id="ffBannerHtml5Video" src="free-fire-github/trailer.mp4" aria-label="Free Fire trailer" hidden loop muted playsinline preload="none"></video>
 <button type="button" id="ffMuteBtn" hidden aria-label="Unmute Video" title="Unmute Video"></button>
-<div class="service-banner-controls"><button type="button" onclick="goBack('home')" class="service-banner-control" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><button type="button" onclick="toggleFavorite('${n}')" class="service-banner-control" aria-label="Favorite"><i class="fa-solid fa-heart ${r?"text-rose-400":""}"></i></button></div>
+<div class="service-banner-controls"><button type="button" onclick="toggleFavorite('${n}')" class="service-banner-control" aria-label="Favorite"><i class="fa-solid fa-heart ${r?"text-rose-400":""}"></i></button></div>
 </div>
 <div class="ff-ps-info"><div class="ff-ps-appicon"><img src="https://cdn.jsdelivr.net/gh/andos-garena-io/Andos-TP-SITE@main/assets/ff-logo/ff-max-logo-v2.webp" alt="${c}" decoding="async" draggable="false" onload="window.__ffWinterInit&&window.__ffWinterInit()" onerror="this.style.display='none'"/></div>
-<div class="ff-ps-meta"><h1 class="ff-ps-title"><span class="ff-ps-title-line1">${c}</span></h1><p class="ff-ps-dev">GARENA INTERNATIONAL I</p><p class="ff-ps-sub">In-app purchases</p></div></div>
+<div class="ff-ps-meta"><h1 class="ff-ps-title"><span class="ff-ps-title-line1">Free Fire MAX: Storm Arena</span></h1><p class="ff-ps-dev">GARENA INTERNATIONAL I</p><p class="ff-ps-sub">In-app purchases</p></div></div>
 <div class="ff-ps-wave-bottom" aria-hidden="true"></div>
-</div></div>`};return`<section class="service-hero-shell service-banner-only immersive-all-services${m}${selectedService==="bgmi"?" bgmi-active-hero":""}" data-service-header="${n}" style="background-color:${u};background-image:url('${o}')">
+</div><section aria-label="Shop with Confidence — ANDOS Trust Features" class="ff-winter-trust-section"><div class="ff-winter-trust-inner"><img alt="Shop with Confidence — Trusted: Fast Delivery 0-60 sec, 100% Secure Protected checkout, 24/7 Support We are always here, Refund Policy Easy claims" decoding="async" draggable="false" loading="lazy" src="/assets/ff-logo/ff-winter-trust.webp"/><div class="ff-winter-trust-fade-top"></div><div class="ff-winter-trust-fade-bot"></div></div></section>`};return`<section class="service-hero-shell service-banner-only immersive-all-services${m}${selectedService==="bgmi"?" bgmi-active-hero":""}" data-service-header="${n}" style="background-color:${u};background-image:url('${o}')">
             <div class="service-header-vignette" aria-hidden="true"></div>
             <div class="service-banner-controls">
                 <button type="button" onclick="goBack('home')" class="service-banner-control" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
@@ -751,7 +751,7 @@ function renderDynamicServiceHeader(e,t,a){const n=e.id,i=getServiceLogoUrl(n),o
                 ${renderDynamicServiceHeader(e,t,favorites)}
 
                 <!-- Trust Signal Strip - modern assurance bar -->
-                <div style="margin:0 16px;display:flex;align-items:stretch;background:#fff;border:1px solid #eef2f7;border-radius:18px;overflow:hidden;box-shadow:0 16px 34px -20px rgba(15,23,42,.22);">
+${selectedService==="freefire"?"":`                <div style="margin:0 16px;display:flex;align-items:stretch;background:#fff;border:1px solid #eef2f7;border-radius:18px;overflow:hidden;box-shadow:0 16px 34px -20px rgba(15,23,42,.22);">
                     <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;">
                         <span style="width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;background:linear-gradient(145deg,#fbbf24,#f97316);box-shadow:0 6px 14px -6px rgba(249,115,22,.5);"><i class="fa-solid fa-bolt"></i></span>
                         <b style="font-size:10px;font-weight:900;color:#0f172a;">Fast Delivery</b>
@@ -775,7 +775,7 @@ function renderDynamicServiceHeader(e,t,a){const n=e.id,i=getServiceLogoUrl(n),o
                         <b style="font-size:10px;font-weight:900;color:#0f172a;">Refund Policy</b>
                         <span style="font-size:7.5px;font-weight:800;letter-spacing:.05em;color:#94a3b8;text-transform:uppercase;">Easy claims</span>
                     </div>
-                </div>
+                </div>`}
 
                 ${d}
 
