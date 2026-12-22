@@ -85,3 +85,21 @@ Screenshots: `analysis/autohide-nav/` (FF nav-hidden, FF nav-visible, BGMI nav-h
 **Untouched:** andon bundles, `sw.js` v43, `vercel.json`, Firebase Auth, Telegram tracker,
 FF UID lookup, Wallet/Payments, FF 44px controls + trailer, `bug-v1.0.html`, P16/P17 systems.
 Gates: `node --check` ✓ · VERIFY 0 drift ✓ · ownership scan PASS ✓ (har ship par).
+
+## 6. P18.1 Ultra-smooth addendum (follow-up: "no visible stutter")
+
+Frame-level profiling (390x844, 4x CPU, FF page) se mila:
+- Nav ka transform already GPU-composited hai; toggle par main-thread work sirf
+  ek classList operation — JS side stutter nahi deta.
+- Ek genuine raster cost nav ke paas thi: **`backdrop-filter: blur(20px)`** —
+  scrolling content ke upar ye har frame backdrop re-blur karta hai (mobile GPU
+  par classic jank source). Headless (software GL) measurements is cost ko
+  faithfully reproduce nahi karte (A/B noisy: stock maxGap 66ms vs suppress-mode
+  66ms) — lekin real GPU par blur-band ka matlab per-frame blur pass gayab.
+- **Fix (`a4865a9`, deploy `dpl_3CkKKVavUBypJUf3AjskkPyaV3iA`):** `.andon-nav-anim`
+  class hide/show animation window (280ms) me `backdrop-filter:none` lagati hai.
+  Nav background ~95% opaque hai, isliye blur band hone ka koi visual snap nahi.
+  Steady-state glass look untouched (main pages + settled sub-pages par blur ON).
+- Live proof: during HIDE anim bf=`none`/anim=on → settle par blur wapas;
+  during SHOW anim bhi bf=`none` → settle par blur wapas. Behavior suite 7/7 PASS,
+  console 0 errors, audit12 regression clean (FF CLS 0, meta stable, rapid-tab clean).
