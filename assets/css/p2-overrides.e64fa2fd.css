@@ -1,7 +1,7 @@
 /* ANDOS Phase-2 workspace overrides — P2 slider hard-lock + P7 overlay UI (NOT live until approved) */
 #pageSlider,.page-slider{overflow-x:hidden!important;scroll-snap-type:none!important;-webkit-overflow-scrolling:auto;overscroll-behavior-x:none!important}
 /* NOTE: touch-action:pan-y yahan JAANBUJH kar nahi hai — ancestor pan-y + child pan-x ka
-   intersection inner rails (#ffPsRail/#promoRail/#homeCouponRail) ki horizontal swipe maar deta hai.
+   intersection inner rails (#ffPsRail/#promoRail) ki horizontal swipe maar deta hai.
    overflow-x:hidden (scrollable overflow zero) akela hi drift-proof lock hai. */
 .p2-overlay{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.55);display:flex;align-items:flex-end;justify-content:center}
 .p2-sheet{width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
