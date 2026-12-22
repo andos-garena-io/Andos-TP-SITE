@@ -246,7 +246,7 @@ try {
       }
     } catch (_) {}
     try {
-      if (W.__andosRenderQueued) {
+      if (W.__andosRenderQueued && !W.__andonTabSwitch) {
         __p2Pending = true; p2log("render-drop");
         if (!__p2Armed) {
           __p2Armed = true;
@@ -1036,7 +1036,7 @@ try {
     var prevSig = __p16Sig();
     var targetFF = String(e) === "plans" && String(t.service || "").toLowerCase() === "freefire";
     if (__p16Busy) __p16Cleanup(); /* rapid tap: finish previous transition instantly */
-    var snap = __p16ReducedNow() ? null : __p16Snapshot();
+    var snap = (__p16ReducedNow() || W.__andonTabFast) ? null : __p16Snapshot();
     if (targetFF) { document.documentElement.classList.add("andos-ff-page"); __p16Metas("#000000"); }
     else document.documentElement.classList.remove("andos-ff-page");
     var r = __p16NavOrig(e, t);
@@ -1045,7 +1045,7 @@ try {
     var __p16Settle = function () { try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {} __p16ReconcileFF(); };
     __p16Settle(); setTimeout(__p16Settle, 130); setTimeout(__p16Settle, 450);
     if (!__p16ReducedNow()) {
-      if (__p16Sig() !== prevSig) __p16Start(snap, t);
+      if (snap && __p16Sig() !== prevSig) __p16Start(snap, t);
       else if (snap) { snap.remove(); snap = null; } /* diverted/no-op nav (overlay, debounce) */
     }
     return r;
@@ -1054,4 +1054,30 @@ try {
   setTimeout(__p16ReconcileFF, 800);
   __p16Log("P16 transitions+FF-black installed");
 } catch (e) { try { __p16Log("P16 FAIL " + e.message); } catch (_) {} }
+})();
+
+/* ================= P17: rapid bottom-tab fast path =================
+   Bottom-nav switch (home/categories/orders/wallet/profile) par:
+   - P16 snapshot + transition SKIP (turant swap; bottom-nav par heavy/fake
+     transition nahi) — flag __andonTabFast P16 navigate read karta hai.
+   - render ka 1s coalesce + queue-drop bypass (__andonTabSwitch): tab
+     turant dikhta hai, data refresh baad me (render asal me chalta hai —
+     section visibility render() hi karta hai, stub-verified).
+   - morph identical-skip helper.js me hai (HTML same ho to Idiomorph walk skip). */
+(function () {
+  var W = window;
+  try {
+    var TABS = { home: 1, categories: 1, orders: 1, wallet: 1, profile: 1 };
+    if (typeof navigate === "function") {
+      var __p17NavOrig = navigate;
+      navigate = function (e, t) {
+        var pg = String(e || "");
+        if (!TABS[pg] || (t && t.service)) return __p17NavOrig(e, t);
+        W.__andonTabFast = pg;
+        W.__andonTabSwitch = true;
+        try { return __p17NavOrig(e, t); }
+        finally { W.__andonTabFast = null; W.__andonTabSwitch = false; }
+      };
+    }
+  } catch (e) {}
 })();

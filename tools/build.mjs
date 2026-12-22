@@ -17,9 +17,9 @@ const sha8 = (s) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0
 const liveHash = (p) => (basename(p).match(/\.([a-f0-9]{8})\.(js|css)$/) || [])[1];
 
 const TARGETS = [
-  { name: 'morph-rt', kind: 'js', parts: ['src/morph/vendor-idiomorph.min.js', 'src/morph/helper.js'], join: '\n', live: 'assets/js/morph-rt.e94632e1.js' },
-  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.53fe9f06.js' },
-  { name: 'p2-overrides-css', kind: 'css', parts: ['src/p2-overrides.css'], join: '', live: 'assets/css/p2-overrides.6816d58f.css' }
+  { name: 'morph-rt', kind: 'js', parts: ['src/morph/vendor-idiomorph.min.js', 'src/morph/helper.js'], join: '\n', live: 'assets/js/morph-rt.8e32f40e.js' },
+  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.3c1ba05c.js' },
+  { name: 'p2-overrides-css', kind: 'css', parts: ['src/p2-overrides.css'], join: '', live: 'assets/css/p2-overrides.73d85e98.css' }
 ];
 
 function assemble(t) {

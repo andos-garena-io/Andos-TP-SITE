@@ -188,3 +188,5 @@ html.andos-ff-page body,html[data-andos-page="plans"]:has(.ff-ps-hero-wrap) body
 .ff-ps-banner{aspect-ratio:1672/941}
 .ff-ps-banner img{height:100%;object-fit:cover}
 .ff-story-rail img{aspect-ratio:16/9;object-fit:cover}
+/* P17: bottom-nav turant tap feedback (300ms delay/zoom-pause khatm) */
+#bottomNav .bnav-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

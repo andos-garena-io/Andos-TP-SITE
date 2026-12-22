@@ -30,6 +30,7 @@ var Idiomorph=function(){"use strict";const e=()=>{};const n={morphStyle:"outerH
     } catch (_) {}
   }
   window.__andosMorphC = function (el, html) {
+    try { if (el && typeof html === "string" && el.innerHTML === html) return html; } catch (_) {}
     try {
       if (el && el.isConnected && window.Idiomorph && typeof Idiomorph.morph === "function") {
         Idiomorph.morph(el, html, { morphStyle: "innerHTML",
