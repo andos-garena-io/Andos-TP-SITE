@@ -1158,7 +1158,15 @@ try {
     if (!maxHide) maxHide = measureMax();
     var y = readY(page);
     if (y <= 16) { hidePx = 0; downAcc = 0; upAcc = 0; lastY = y; applyPx(); return; }
-    if (lastY < 0) { lastY = y; applyPx(); return; }
+    if (lastY < 0) {
+      lastY = y;
+      /* Seed frame: agar pehli hi observation deep scroll par hai (instant jump /
+         scroll-restore), top-zone se depth ke hisaab se proportional hide karo —
+         warna nav bina hide hue reh jata tha. */
+      if (!reduced && maxHide && y > 16) hidePx = Math.min(y - 16, maxHide);
+      applyPx();
+      return;
+    }
     var dy = y - lastY;
     if (dy > 1 || dy < -1) {
       lastY = y;
