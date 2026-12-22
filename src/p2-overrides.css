@@ -177,12 +177,12 @@ main.andos-main.andon-trans-ff{/* hook: reserved for dedicated FF enter animatio
 @media (prefers-reduced-motion:reduce){main.andos-main.andon-trans-in,.andon-trans-snap.andon-trans-out{animation:none!important}}
 
 /* ================= P16 Free Fire pure-black top blend (status bar + safe-area + hero) ================= */
-html.andos-ff-page{background:#000!important}
-html.andos-ff-page body{background:#000!important}
-html.andos-ff-page .ff-ps-hero-wrap{background:#000!important}
-html.andos-ff-page .ff-ps-banner{background:#000!important}
-html.andos-ff-page .ff-ps-info{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0px,rgba(0,0,0,.62) 28px,#000 52px,#000 100%)!important}
-html.andos-ff-page .ff-ps-banner-fade{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.22) 28%,rgba(0,0,0,.62) 56%,rgba(0,0,0,.92) 82%,#000 100%)!important}
+html.andos-ff-page,html[data-andos-page="plans"]:has(.ff-ps-hero-wrap){background:#000!important}
+html.andos-ff-page body,html[data-andos-page="plans"]:has(.ff-ps-hero-wrap) body{background:#000!important}
+.ff-ps-hero-wrap{background:#000!important}
+.ff-ps-banner{background:#000!important}
+.ff-ps-info{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0px,rgba(0,0,0,.62) 28px,#000 52px,#000 100%)!important}
+.ff-ps-banner-fade{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.22) 28%,rgba(0,0,0,.62) 56%,rgba(0,0,0,.92) 82%,#000 100%)!important}
 
 /* ================= P16 reserved media boxes (no pre-load layout shift) ================= */
 .ff-ps-banner{aspect-ratio:1672/941}

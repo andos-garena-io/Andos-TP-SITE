@@ -925,7 +925,7 @@ function __p16Log(m) { try { if (W.__p2 && W.__p2.log) W.__p2.log.push((Date.now
    and/or the .andon-trans-ff class on main — intentionally an empty hook for now. */
 try {
   var __p16Busy = false, __p16Snap = null, __p16Timers = [];
-  var __p16Reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function __p16ReducedNow() { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
   W.__andonFFEnterHook = null;
   function __p16Main() { return document.querySelector("main.andos-main") || document.querySelector("main"); }
   function __p16Sig() {
@@ -1036,7 +1036,7 @@ try {
     var prevSig = __p16Sig();
     var targetFF = String(e) === "plans" && String(t.service || "").toLowerCase() === "freefire";
     if (__p16Busy) __p16Cleanup(); /* rapid tap: finish previous transition instantly */
-    var snap = __p16Reduced ? null : __p16Snapshot();
+    var snap = __p16ReducedNow() ? null : __p16Snapshot();
     if (targetFF) { document.documentElement.classList.add("andos-ff-page"); __p16Metas("#000000"); }
     else document.documentElement.classList.remove("andos-ff-page");
     var r = __p16NavOrig(e, t);
@@ -1044,7 +1044,7 @@ try {
        plus delayed re-applies: async renders land after navigate returns */
     var __p16Settle = function () { try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {} __p16ReconcileFF(); };
     __p16Settle(); setTimeout(__p16Settle, 130); setTimeout(__p16Settle, 450);
-    if (!__p16Reduced) {
+    if (!__p16ReducedNow()) {
       if (__p16Sig() !== prevSig) __p16Start(snap, t);
       else if (snap) { snap.remove(); snap = null; } /* diverted/no-op nav (overlay, debounce) */
     }
