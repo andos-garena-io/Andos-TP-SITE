@@ -1095,7 +1095,7 @@ try {
 (function () {
   var W = window;
   var MAIN = { home: 1, categories: 1, orders: 1, wallet: 1, profile: 1, account: 1 };
-  var nav = null, ticking = false, lastY = -1, downAcc = 0, upAcc = 0;
+  var nav = null, ticking = false, lastY = -1, downAcc = 0, upAcc = 0, navAnimT = null;
   var lastPage = null, hiddenState = false;
   var pageScroller = null, scrollerPage = null;
   function curPage() {
@@ -1106,18 +1106,29 @@ try {
     try {
       if (!nav || !document.contains(nav)) {
         var n = document.getElementById("bottomNav");
-        if (n && n !== nav && hiddenState) n.classList.add("andon-nav-hidden");
+        if (n && n !== nav && hiddenState) { n.classList.add("andon-nav-hidden"); n.classList.add("andon-nav-anim"); }
         nav = n;
       }
     } catch (_) {}
     return nav;
   }
   function setHidden(h) {
+    var was = hiddenState;
     hiddenState = !!h;
     var n = resolveNav(); if (!n) return;
     try {
       if (h) { if (!n.classList.contains("andon-nav-hidden")) n.classList.add("andon-nav-hidden"); }
       else if (n.classList.contains("andon-nav-hidden")) n.classList.remove("andon-nav-hidden");
+      /* P18.1 ultra-smooth: animation ke dauraan backdrop-blur band (raster
+         cost kaat) — bg ~95% opaque hai isliye visual snap dikhta nahi. */
+      if (was !== hiddenState) {
+        n.classList.add("andon-nav-anim");
+        if (navAnimT) { clearTimeout(navAnimT); navAnimT = null; }
+        navAnimT = setTimeout(function () {
+          navAnimT = null;
+          try { var nn = resolveNav(); if (nn) nn.classList.remove("andon-nav-anim"); } catch (_) {}
+        }, 280);
+      }
     } catch (_) {}
   }
   function resetTrackers() { downAcc = 0; upAcc = 0; lastY = -1; pageScroller = null; scrollerPage = null; }
