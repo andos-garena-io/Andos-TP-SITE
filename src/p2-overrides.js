@@ -1087,12 +1087,17 @@ try {
    Non-main pages par: neeche scroll (accum >=14px) -> nav slide down out,
    upar scroll (accum >=10px) -> wapas. Top zone (<=16px) hamesha visible.
    GPU-only transform; passive capture scroll + rAF throttle; hysteresis
-   deadzone; route change par visible reset. Reduced-motion CSS me instant. */
+   deadzone; route change par visible reset. Reduced-motion CSS me instant.
+   Scroller resolution app-ki-gehri chain hai (section -> main -> window,
+   jaise __p2ScrollTop): event.target par bharosa NAHI — FF story-rail jaise
+   horizontal inner scrollers ke events page-scroll samajh liye jayen to
+   galat top-zone unhide hota tha (live-proven). */
 (function () {
   var W = window;
   var MAIN = { home: 1, categories: 1, orders: 1, wallet: 1, profile: 1, account: 1 };
   var nav = null, ticking = false, lastY = -1, downAcc = 0, upAcc = 0;
-  var lastPage = null, lastScroller = null, hiddenState = false;
+  var lastPage = null, hiddenState = false;
+  var pageScroller = null, scrollerPage = null;
   function curPage() {
     try { if (typeof cur === "function") { var c = cur(); if (c) return String(c); } } catch (_) {}
     try { return document.documentElement.getAttribute("data-andos-page") || ""; } catch (_) { return ""; }
@@ -1115,41 +1120,44 @@ try {
       else if (n.classList.contains("andon-nav-hidden")) n.classList.remove("andon-nav-hidden");
     } catch (_) {}
   }
-  function resetTrackers() { downAcc = 0; upAcc = 0; lastY = -1; }
-  function readY(sc) {
-    try { if (sc) return sc.scrollTop || 0; } catch (_) {}
+  function resetTrackers() { downAcc = 0; upAcc = 0; lastY = -1; pageScroller = null; scrollerPage = null; }
+  function resolveScroller(page) {
     try {
-      var p = curPage();
-      var sec = p && document.querySelector('.page-section[data-sec="' + p + '"]');
-      if (sec) return sec.scrollTop || 0;
+      var sec = page && document.querySelector('.page-section[data-sec="' + page + '"]');
+      if (sec && sec.scrollHeight > sec.clientHeight + 2) return sec;
     } catch (_) {}
-    try { var m = document.querySelector("main.andos-main"); if (m) return m.scrollTop || 0; } catch (_) {}
+    try {
+      var m = document.querySelector("main.andos-main");
+      if (m && m.scrollHeight > m.clientHeight + 2) return m;
+    } catch (_) {}
+    return null;
+  }
+  function readY(page) {
+    if (scrollerPage !== page) { scrollerPage = page; pageScroller = null; }
+    if (!pageScroller) pageScroller = resolveScroller(page);
+    try { if (pageScroller) return pageScroller.scrollTop || 0; } catch (_) {}
     try { return W.scrollY || document.documentElement.scrollTop || 0; } catch (_) { return 0; }
   }
   function onFrame() {
     ticking = false;
     var page = curPage();
-    if (page !== lastPage) { lastPage = page; resetTrackers(); lastScroller = null; }
+    if (page !== lastPage) { lastPage = page; resetTrackers(); }
     if (MAIN[page]) { if (hiddenState) setHidden(false); else resolveNav(); return; }
-    var y = readY(lastScroller);
+    var y = readY(page);
     if (lastY < 0) { lastY = y; if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); } return; }
     var dy = y - lastY; lastY = y;
     if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); return; }
     if (dy > 1) { downAcc += dy; upAcc = 0; if (downAcc >= 14 && !hiddenState) setHidden(true); }
     else if (dy < -1) { upAcc += -dy; downAcc = 0; if (upAcc >= 10 && hiddenState) setHidden(false); }
   }
-  function onScroll(e) {
-    try {
-      var t = e && e.target;
-      if (t && t !== document && t !== W && t.nodeType === 1 && typeof t.scrollTop === "number") lastScroller = t;
-    } catch (_) {}
+  function onScroll() {
     if (!ticking) { ticking = true; W.requestAnimationFrame(onFrame); }
   }
   try {
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     new MutationObserver(function () {
       var p = curPage();
-      if (p !== lastPage) { lastPage = p; resetTrackers(); lastScroller = null; setHidden(false); }
+      if (p !== lastPage) { lastPage = p; resetTrackers(); setHidden(false); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-andos-page"] });
     lastPage = curPage();
     resolveNav();
