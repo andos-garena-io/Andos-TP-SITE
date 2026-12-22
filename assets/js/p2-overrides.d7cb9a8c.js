@@ -1,4 +1,4 @@
-/* ANDOS Phase-2 workspace overrides — Round1 (P10* +P11+P2+P3+P4+P5+P6+P8+P9+P15) + Round2 (P7+P12+P13*+P17+P18+E3*+E4*).
+/* ANDOS Phase-2 workspace overrides — Round1 (P10* +P11+P2+P3+P4+P5+P6+P8+P9+P15) + Round2 (P7+P12+P13*+P16+P17+P18+E3*+E4*).
    * = bundle string-patch ke saath milkar kaam karta hai. LIVE PAR NAHI — sirf workspace preview. */
 (function () {
 "use strict";
@@ -906,4 +906,128 @@ p2log("boot-ok");
       return r;
     };
   } catch (_) {}
+/* ================= P16: unified GPU page transitions + FF pure-black top =================
+   Wraps the public navigate() contract (outermost), so tabs/cards/goBack/hash-router all
+   share one transition system. The P3+P7+P8+P9 wrapper above stays untouched and runs
+   inside. Animations use transform/opacity only (GPU). Outgoing page is snapshotted into
+   a fixed overlay that fades/slides away underneath the incoming page's enter motion.
+   Future custom Free Fire entry animation: attach at W.__andonFFEnterHook(mainEl, snapEl)
+   and/or the .andon-trans-ff class on main — intentionally an empty hook for now. */
+try {
+  var __p16Busy = false, __p16Snap = null, __p16Timers = [];
+  var __p16Reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  W.__andonFFEnterHook = null;
+  function __p16Main() { return document.querySelector("main.andos-main") || document.querySelector("main"); }
+  function __p16Sig() {
+    var svc = "";
+    try { svc = String(typeof selectedService !== "undefined" ? selectedService : ""); } catch (e) {}
+    return cur() + "|" + svc + "|" + (document.getElementById("ffPsBanner") ? "F" : "-");
+  }
+  function __p16Metas(color) {
+    var ms = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < ms.length; i++) { if (ms[i].getAttribute("content") !== color) ms[i].setAttribute("content", color); }
+  }
+  function __p16IsFF() { return !!document.getElementById("ffPsBanner"); }
+  function __p16ReconcileFF() {
+    var on = __p16IsFF(), h = document.documentElement;
+    if (on) { if (!h.classList.contains("andon-ff-page")) h.classList.add("andon-ff-page"); __p16Metas("#000000"); }
+    else if (h.classList.contains("andon-ff-page")) h.classList.remove("andon-ff-page");
+  }
+  /* Status engine wrap: after every engine pass (same task, before paint) force FF meta.
+     Engine lives in andos4 and loads before p2, so it exists at init; retry loop is a
+     defensive fallback only. A light interval also re-asserts while FF is active. */
+  function __p16WrapStatus() {
+    try {
+      var orig = null;
+      try { orig = __andonApplyStatus; } catch (e) { orig = W.__andonApplyStatus; }
+      if (typeof orig !== "function" || orig.__p16Wrapped) return typeof orig === "function";
+      var wrapped = function () { var r = orig.apply(this, arguments); try { __p16ReconcileFF(); } catch (e) {} return r; };
+      wrapped.__p16Wrapped = true;
+      try { __andonApplyStatus = wrapped; } catch (e) { W.__andonApplyStatus = wrapped; }
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!__p16WrapStatus()) {
+    var __p16Watermark = 0;
+    var __p16Int = setInterval(function () { if (__p16WrapStatus() || ++__p16Watermark > 25) clearInterval(__p16Int); }, 200);
+  }
+  setInterval(function () { try { if (document.documentElement.classList.contains("andon-ff-page")) __p16Metas("#000000"); } catch (e) {} }, 150);
+
+  function __p16Snapshot() {
+    var m = __p16Main(); if (!m) return null;
+    try {
+      var clone = m.cloneNode(true);
+      (function copyState(a, b) {
+        try { if (a.scrollTop) b.scrollTop = a.scrollTop; } catch (e) {}
+        try { if ((a.tagName === "INPUT" || a.tagName === "TEXTAREA") && b.value !== a.value) b.value = a.value; } catch (e) {}
+        var ac = a.children, bc = b.children;
+        for (var i = 0; i < ac.length && i < bc.length; i++) copyState(ac[i], bc[i]);
+      })(m, clone);
+      var kill = clone.querySelectorAll("[id],video,canvas,iframe");
+      for (var k = 0; k < kill.length; k++) {
+        var n = kill[k];
+        if (n.tagName === "IFRAME") n.remove();
+        else if (n.tagName === "VIDEO") { n.removeAttribute("id"); n.removeAttribute("autoplay"); try { n.pause(); } catch (e) {} }
+        else n.removeAttribute("id");
+      }
+      var wrap = document.createElement("div");
+      wrap.className = "andon-trans-snap"; wrap.setAttribute("aria-hidden", "true");
+      var r = m.getBoundingClientRect();
+      wrap.style.top = Math.max(0, r.top) + "px"; wrap.style.left = Math.max(0, r.left) + "px";
+      wrap.style.width = r.width + "px"; wrap.style.height = r.height + "px";
+      wrap.appendChild(clone);
+      document.body.appendChild(wrap);
+      void wrap.offsetWidth;
+      wrap.classList.add("andon-trans-out");
+      return wrap;
+    } catch (e) { return null; }
+  }
+  function __p16Cleanup() {
+    for (var i = 0; i < __p16Timers.length; i++) clearTimeout(__p16Timers[i]);
+    __p16Timers = [];
+    if (__p16Snap) { try { __p16Snap.remove(); } catch (e) {} __p16Snap = null; }
+    var m = __p16Main();
+    if (m) { m.classList.remove("andon-trans-in"); m.classList.remove("andon-trans-ff"); }
+    __p16Busy = false;
+  }
+  function __p16Start(snap, opts) {
+    __p16Busy = true; __p16Snap = snap;
+    var ff = __p16IsFF() || !!(opts && String(opts.service || "").toLowerCase() === "freefire");
+    var m = __p16Main();
+    if (m) {
+      m.classList.remove("andon-trans-in"); m.classList.remove("andon-trans-ff");
+      void m.offsetWidth;
+      m.classList.add("andon-trans-in");
+      if (ff) m.classList.add("andon-trans-ff");
+      try { if (ff && typeof W.__andonFFEnterHook === "function") W.__andonFFEnterHook(m, snap); } catch (e) {}
+    }
+    if (snap) snap.addEventListener("animationend", function (ev) { if (ev.target === snap) __p16Cleanup(); });
+    __p16Timers.push(setTimeout(__p16Cleanup, 800)); /* safety net */
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && __p16Busy) __p16Cleanup(); });
+
+  var __p16NavOrig = navigate;
+  navigate = function (e, t) {
+    t = t || {};
+    var prevSig = __p16Sig();
+    var targetFF = String(e) === "plans" && String(t.service || "").toLowerCase() === "freefire";
+    if (__p16Busy) __p16Cleanup(); /* rapid tap: finish previous transition instantly */
+    var snap = __p16Reduced ? null : __p16Snapshot();
+    if (targetFF) { document.documentElement.classList.add("andon-ff-page"); __p16Metas("#000000"); }
+    else document.documentElement.classList.remove("andon-ff-page");
+    var r = __p16NavOrig(e, t);
+    /* settle status color synchronously (before first paint of new page) */
+    try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {}
+    __p16ReconcileFF();
+    if (!__p16Reduced) {
+      if (__p16Sig() !== prevSig) __p16Start(snap, t);
+      else if (snap) { snap.remove(); snap = null; } /* diverted/no-op nav (overlay, debounce) */
+    }
+    return r;
+  };
+  __p16ReconcileFF();
+  setTimeout(__p16ReconcileFF, 800);
+  p2log("P16 transitions+FF-black installed");
+} catch (e) { try { p2log("P16 FAIL " + e.message); } catch (_) {} }
+
 })();

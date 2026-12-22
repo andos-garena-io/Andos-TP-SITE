@@ -165,3 +165,26 @@ html[data-andos-page=wallet] #bottomNav{border-top-color:rgba(255,255,255,.14)!i
 #waveSnow { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,0.35) 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,0.35) 84%,transparent 100%) }
 .ff-winter-trust-section{width:100%;background:#ffffff;padding:10px 0 8px;position:relative;z-index:6;overflow:hidden;margin-top:-3px}.ff-winter-trust-inner{max-width:980px;margin:0 auto;position:relative;background:#ffffff}.ff-winter-trust-inner img{width:100%;height:auto;display:block;pointer-events:none;user-select:none}.ff-winter-trust-fade-top{position:absolute;top:0;left:0;right:0;height:14%;background:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0) 100%);pointer-events:none}.ff-winter-trust-fade-bot{position:absolute;bottom:0;left:0;right:0;height:18%;background:linear-gradient(0deg,#ffffff 0%,rgba(255,255,255,0) 100%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.ff-ps-wave-bottom,.ff-trailer-smoke::before,.ff-trailer-smoke::after{animation:none!important}.ff-trailer-btn{transition:none!important}#ffMuteBtn.ff-drop::after{animation:none!important}}
+
+/* ================= P16 unified page transitions (GPU transform/opacity only) ================= */
+main.andos-main.andon-trans-in{animation:andonTransIn .26s cubic-bezier(.22,1,.36,1) both!important;will-change:transform,opacity}
+@keyframes andonTransIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* Future custom Free Fire entry animation attaches under .andon-trans-ff (separate task). */
+main.andos-main.andon-trans-ff{/* hook: reserved for dedicated FF enter animation */}
+.andon-trans-snap{position:fixed;z-index:70;overflow:hidden;pointer-events:none;background:#fff;will-change:transform,opacity}
+.andon-trans-snap.andon-trans-out{animation:andonTransOut .24s ease-out both}
+@keyframes andonTransOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-10px,0)}}
+@media (prefers-reduced-motion:reduce){main.andos-main.andon-trans-in,.andon-trans-snap.andon-trans-out{animation:none!important}}
+
+/* ================= P16 Free Fire pure-black top blend (status bar + safe-area + hero) ================= */
+html.andos-ff-page{background:#000!important}
+html.andos-ff-page body{background:#000!important}
+html.andos-ff-page .ff-ps-hero-wrap{background:#000!important}
+html.andos-ff-page .ff-ps-banner{background:#000!important}
+html.andos-ff-page .ff-ps-info{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0px,rgba(0,0,0,.62) 28px,#000 52px,#000 100%)!important}
+html.andos-ff-page .ff-ps-banner-fade{background-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.22) 28%,rgba(0,0,0,.62) 56%,rgba(0,0,0,.92) 82%,#000 100%)!important}
+
+/* ================= P16 reserved media boxes (no pre-load layout shift) ================= */
+.ff-ps-banner{aspect-ratio:1672/941}
+.ff-ps-banner img{height:100%;object-fit:cover}
+.ff-story-rail img{aspect-ratio:16/9;object-fit:cover}
