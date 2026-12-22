@@ -248,26 +248,12 @@
     <meta name="description" content="Never at full price. Instant Free Fire Diamonds, BGMI UC &amp; exclusive digital deals with 24/7 automated delivery." />
     <meta name="mobile-web-app-capable" content="yes">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- tailwind-tw: static build-time CSS (CDN runtime removed, P17 phase-2) -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Suez+One&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Sora:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-                    colors: {
-                        jio: '#005AFF', airtel: '#E40000', fb: '#1877F2',
-                        amazon: '#00A8E1', yt: '#FF0000', insta: '#E1306C',
-                        ff: '#F97316', redeem: '#34A853', primary: '#4F46E5',
-                        primaryDark: '#3730A3',
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- tailwind.config inline hata diya — config ab tools/tailwind.config.cjs me (static build) -->
 
     <!-- ==================== CSS VARIABLES / GLOBAL STYLES / COMPONENT STYLES ==================== -->
     
@@ -433,6 +419,7 @@ html,body{background-color:#ffffff!important;background-image:none!important}
 </head>
 <!--YG-->
 <link rel="stylesheet" href="/assets/css/andos4.64c09a45.css">
+<link rel="stylesheet" href="/assets/css/tailwind-tw.e621cd4a.css">
 <body>
 <div id="luVerify" aria-hidden="true">
   <div class="lu-sheet" role="dialog" aria-modal="true" aria-label="Verify last used account">
