@@ -1081,3 +1081,77 @@ try {
     }
   } catch (e) {}
 })();
+
+/* ================= P18: YouTube-style auto-hide bottom nav (sub-pages) =================
+   MAIN tabs (NAV_ROOT_TABS + account) par nav HAMESHA visible.
+   Non-main pages par: neeche scroll (accum >=14px) -> nav slide down out,
+   upar scroll (accum >=10px) -> wapas. Top zone (<=16px) hamesha visible.
+   GPU-only transform; passive capture scroll + rAF throttle; hysteresis
+   deadzone; route change par visible reset. Reduced-motion CSS me instant. */
+(function () {
+  var W = window;
+  var MAIN = { home: 1, categories: 1, orders: 1, wallet: 1, profile: 1, account: 1 };
+  var nav = null, ticking = false, lastY = -1, downAcc = 0, upAcc = 0;
+  var lastPage = null, lastScroller = null, hiddenState = false;
+  function curPage() {
+    try { if (typeof cur === "function") { var c = cur(); if (c) return String(c); } } catch (_) {}
+    try { return document.documentElement.getAttribute("data-andos-page") || ""; } catch (_) { return ""; }
+  }
+  function resolveNav() {
+    try {
+      if (!nav || !document.contains(nav)) {
+        var n = document.getElementById("bottomNav");
+        if (n && n !== nav && hiddenState) n.classList.add("andon-nav-hidden");
+        nav = n;
+      }
+    } catch (_) {}
+    return nav;
+  }
+  function setHidden(h) {
+    hiddenState = !!h;
+    var n = resolveNav(); if (!n) return;
+    try {
+      if (h) { if (!n.classList.contains("andon-nav-hidden")) n.classList.add("andon-nav-hidden"); }
+      else if (n.classList.contains("andon-nav-hidden")) n.classList.remove("andon-nav-hidden");
+    } catch (_) {}
+  }
+  function resetTrackers() { downAcc = 0; upAcc = 0; lastY = -1; }
+  function readY(sc) {
+    try { if (sc) return sc.scrollTop || 0; } catch (_) {}
+    try {
+      var p = curPage();
+      var sec = p && document.querySelector('.page-section[data-sec="' + p + '"]');
+      if (sec) return sec.scrollTop || 0;
+    } catch (_) {}
+    try { var m = document.querySelector("main.andos-main"); if (m) return m.scrollTop || 0; } catch (_) {}
+    try { return W.scrollY || document.documentElement.scrollTop || 0; } catch (_) { return 0; }
+  }
+  function onFrame() {
+    ticking = false;
+    var page = curPage();
+    if (page !== lastPage) { lastPage = page; resetTrackers(); lastScroller = null; }
+    if (MAIN[page]) { if (hiddenState) setHidden(false); else resolveNav(); return; }
+    var y = readY(lastScroller);
+    if (lastY < 0) { lastY = y; if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); } return; }
+    var dy = y - lastY; lastY = y;
+    if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); return; }
+    if (dy > 1) { downAcc += dy; upAcc = 0; if (downAcc >= 14 && !hiddenState) setHidden(true); }
+    else if (dy < -1) { upAcc += -dy; downAcc = 0; if (upAcc >= 10 && hiddenState) setHidden(false); }
+  }
+  function onScroll(e) {
+    try {
+      var t = e && e.target;
+      if (t && t !== document && t !== W && t.nodeType === 1 && typeof t.scrollTop === "number") lastScroller = t;
+    } catch (_) {}
+    if (!ticking) { ticking = true; W.requestAnimationFrame(onFrame); }
+  }
+  try {
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    new MutationObserver(function () {
+      var p = curPage();
+      if (p !== lastPage) { lastPage = p; resetTrackers(); lastScroller = null; setHidden(false); }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-andos-page"] });
+    lastPage = curPage();
+    resolveNav();
+  } catch (_) {}
+})();
