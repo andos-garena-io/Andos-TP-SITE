@@ -103,3 +103,38 @@ Frame-level profiling (390x844, 4x CPU, FF page) se mila:
 - Live proof: during HIDE anim bf=`none`/anim=on → settle par blur wapas;
   during SHOW anim bhi bf=`none` → settle par blur wapas. Behavior suite 7/7 PASS,
   console 0 errors, audit12 regression clean (FF CLS 0, meta stable, rapid-tab clean).
+
+---
+
+## 7. P18 REBUILD (2026-12-22, round 3) — root cause + scroll-linked redesign
+
+User ne P18.1 ko real browser par test karke reject kiya: nav abhi bhi abruptly snap hota hai. Deep audit ke baad asal root cause mila:
+
+### Root cause (live-proven, probe33)
+`render()` (andon6) har background render par poore `#app` ko Idiomorph se morph karta hai, aur `#bottomNav` usi subtree ke andar hai. Idiomorph har morph par nav ke attributes template se sync karta hai — template me `.andon-nav-hidden` class nahi hoti, isliye class strip ho jati thi. Live proof: hidden state me forced `render()` → `__morphStats.morph +1`, nav class `'andon-nav-hidden andon-nav-anim'` → `''` (same DOM node). Real device par Firestore snapshots / timers / avatar sync ke renders scroll ke beech me aate rehte hain, isliye hide mid-slide snap-back ho jata tha. Harness me static mock data par renders rare hone ki wajah se purane tests me ye dikha nahi. Ek saaf hide (bina morph) me purana transition bilkul smooth tha: ty series `[19,34,45,52,57,60,62,63,64,65]`.
+
+CSS cascade audit saaf nikla: koi competing transition/display/visibility rule nahi tha — p2 hi nav transition ka owner tha. Problem CSS me nahi, state kahan rehta tha usme thi.
+
+### Rebuild (purana code poora replace, koi hack-class nahi)
+- **State nav-class par nahi, `<html>` par CSS var `--andon-nav-y` me.** Morph sirf `#app` ko target karta hai, `<html>` ko kabhi nahi — isliye ye design morph-strip aur node-recreation dono se immune hai.
+- **Scroll-linked motion:** nav ki position har frame scroll ko follow karti hai (YouTube-style). Koi CSS transition nahi (transitionDuration `0s`), isliye transition-start jank khatm. Scroll jitna, nav utna hi glide — kabhi snap nahi, hamesha scroll ke saath sync.
+- **Strictly GPU transform:** `translate3d(0, var(--andon-nav-y), 0)` + `will-change:transform`. backdrop-filter ko chhua hi nahi (constant `blur(20px) saturate(1.8)`) — flicker ka chance hi nahi.
+- Top zone (≤16px) hamesha visible; 1px deadzone (micro-jitter ignore); route change par reset; MAIN tabs (home/categories/orders/wallet/profile/account) par hamesha visible; `pointer-events:none` sirf `data-andos-nav-gone` (html attribute) par jab nav poora chhupa ho.
+- **Reduced-motion:** binary instant (down ≥14px hide / up ≥10px show), koi glide nahi.
+- Scroller resolution pichhle fix jaisi hi rakhi (section→main→window, `event.target` par trust nahi) kyunki FF `#ffPsRail` auto-advance usko tod chuka tha.
+- Ek extra bug rebuild testing me mila aur fix kiya: instant `scrollTop` jump (0→500) par pehla frame bina hide kiye seed ho jata tha — ab seed frame depth-proportional hide set karta hai (commit `704faf2`).
+
+### Frame-by-frame proof (probe34+36, 390×844, 4x CPU throttle)
+- Fine scroll down: ty progression `[0,8,16,24,32,40,48,56,64,65]` — har value monotonic, koi snap-back nahi.
+- Morph immunity: forced `render()` (morphDelta=1) ke baad bhi ty=65 stuck; 4s idle par bhi ty=65 (purane design me yahi strip hota tha).
+- Scroll up: ty wapas 0, pointer-events `auto`.
+- Route reset (FF→home) ty=0; home (MAIN) scroll par ty hamesha 0; BGMI ty=65 hidden; instant jump ty=65; partial (y=41) ty=24 (aadha nav dikha, screenshot) ; reduced-motion values sirf `{0,65}`.
+- Console errors: 0. Headless frame gaps (worst 167ms, 9 longtasks>50ms) FF canvas/rail ke headless load se hain — farak sirf itna hai ki ab jank ka matlab hai nav scroll ke saath rukna, snap nahi hoga kyunki position har frame scroll se derived hai.
+- Regression: FF open meta `#000000`, close/home `#F9A8D4`, BGMI `rgb(54,83,20)`; rapid taps final tab correct. (FF open CLS ~0.09 attribution me plansVerifyTerminalWrap/story-rail/promo nikle — page content ka apna late render, nav transform layout-shift cause karta hi nahi.)
+
+### Ship
+- Commits: `e362c6f` (rebuild) + `704faf2` (seed fix). p2 JS `269eea29`, CSS `96b885cd`. Build VERIFY 0 drift, scan PASS.
+- Deploys: `dpl_Gtk9Mwsy3gg9HDHVj8Lw74otvVLe` (superseded) → `dpl_AK8f6fn3nAxBxf1xfRzfes8BGHtm` READY/PROMOTED.
+- ⚠️ Verification localhost par hua exact repo bytes par kyunki is waqt `andon.space` DNS par NXDOMAIN de raha hai (Google + Cloudflare DoH dono, zone delegation gayab — registrar side issue lagta hai, code nahi). Vercel deployment READY/PROMOTED hai aur alias assigned hai; DNS restore hote hi wahi build live hoga. Registrar (GoDaddy/Tucows) par domain NS check karna hoga.
+
+Screenshots: `analysis/autohide-nav/p18r-ff-hidden.png`, `p18r-ff-partial.png`, `p18r-ff-visible.png`, `p18r-bgmi-hidden.png`.
