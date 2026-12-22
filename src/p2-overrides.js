@@ -938,10 +938,9 @@ try {
     for (var i = 0; i < ms.length; i++) { if (ms[i].getAttribute("content") !== color) ms[i].setAttribute("content", color); }
   }
   function __p16IsFF() {
-    var b = document.getElementById("ffPsBanner");
-    if (!b) return false;
-    try { var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; }
-  } /* rect check: slider keeps hidden plans section (stale banner) in DOM after close */
+    try { return __p16Cur() === "plans" && !!document.getElementById("ffPsBanner"); } catch (e) { return false; }
+  } /* cur() is authoritative: slider keeps a stale hidden banner in DOM after close;
+       rect checks proved unreliable mid-morph-render */
   function __p16ReconcileFF() {
     var on = __p16IsFF(), h = document.documentElement;
     if (on) { if (!h.classList.contains("andos-ff-page")) h.classList.add("andos-ff-page"); __p16Metas("#000000"); }
@@ -968,7 +967,7 @@ try {
   setInterval(function () { try { __p16ReconcileFF(); } catch (e) {} }, 150);
   /* MutationObserver backstop: engine may hold __andonApplyStatus as a lexical binding
      (unwrappable); observer corrections run as microtasks, before the next paint. */
-  function __p16AssertFFMeta() { try { if (document.documentElement.classList.contains("'+FF+'")) __p16Metas("#000000"); } catch (e) {} }
+  function __p16AssertFFMeta() { try { if (__p16IsFF() || document.documentElement.classList.contains("andos-ff-page")) __p16Metas("#000000"); } catch (e) {} }
   try {
     var __p16MetaObs = new MutationObserver(__p16AssertFFMeta);
     __p16MetaObs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
@@ -1041,9 +1040,10 @@ try {
     if (targetFF) { document.documentElement.classList.add("andos-ff-page"); __p16Metas("#000000"); }
     else document.documentElement.classList.remove("andos-ff-page");
     var r = __p16NavOrig(e, t);
-    /* settle status color synchronously (before first paint of new page) */
-    try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {}
-    __p16ReconcileFF();
+    /* settle status color synchronously (before first paint of new page),
+       plus delayed re-applies: async renders land after navigate returns */
+    var __p16Settle = function () { try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {} __p16ReconcileFF(); };
+    __p16Settle(); setTimeout(__p16Settle, 130); setTimeout(__p16Settle, 450);
     if (!__p16Reduced) {
       if (__p16Sig() !== prevSig) __p16Start(snap, t);
       else if (snap) { snap.remove(); snap = null; } /* diverted/no-op nav (overlay, debounce) */
