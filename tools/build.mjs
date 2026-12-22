@@ -18,7 +18,7 @@ const liveHash = (p) => (basename(p).match(/\.([a-f0-9]{8})\.(js|css)$/) || [])[
 
 const TARGETS = [
   { name: 'morph-rt', kind: 'js', parts: ['src/morph/vendor-idiomorph.min.js', 'src/morph/helper.js'], join: '\n', live: 'assets/js/morph-rt.e94632e1.js' },
-  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.d7cb9a8c.js' },
+  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.c1867b90.js' },
   { name: 'p2-overrides-css', kind: 'css', parts: ['src/p2-overrides.css'], join: '', live: 'assets/css/p2-overrides.1b829c39.css' }
 ];
 

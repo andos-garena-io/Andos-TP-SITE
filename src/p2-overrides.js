@@ -906,6 +906,16 @@ p2log("boot-ok");
       return r;
     };
   } catch (_) {}
+
+
+})();
+
+/* ================= P16 (self-contained top-level IIFE — scope-isolated) ================= */
+(function () {
+"use strict";
+var W = window;
+function __p16Cur() { try { return String(typeof currentPage !== "undefined" ? currentPage : ""); } catch (e) { return ""; } }
+function __p16Log(m) { try { if (W.__p2 && W.__p2.log) W.__p2.log.push((Date.now() - (W.__p2.t0 || Date.now())) + ":" + m); } catch (e) {} }
 /* ================= P16: unified GPU page transitions + FF pure-black top =================
    Wraps the public navigate() contract (outermost), so tabs/cards/goBack/hash-router all
    share one transition system. The P3+P7+P8+P9 wrapper above stays untouched and runs
@@ -921,7 +931,7 @@ try {
   function __p16Sig() {
     var svc = "";
     try { svc = String(typeof selectedService !== "undefined" ? selectedService : ""); } catch (e) {}
-    return cur() + "|" + svc + "|" + (document.getElementById("ffPsBanner") ? "F" : "-");
+    return __p16Cur() + "|" + svc + "|" + (document.getElementById("ffPsBanner") ? "F" : "-");
   }
   function __p16Metas(color) {
     var ms = document.querySelectorAll('meta[name="theme-color"]');
@@ -930,8 +940,8 @@ try {
   function __p16IsFF() { return !!document.getElementById("ffPsBanner"); }
   function __p16ReconcileFF() {
     var on = __p16IsFF(), h = document.documentElement;
-    if (on) { if (!h.classList.contains("andon-ff-page")) h.classList.add("andon-ff-page"); __p16Metas("#000000"); }
-    else if (h.classList.contains("andon-ff-page")) h.classList.remove("andon-ff-page");
+    if (on) { if (!h.classList.contains("andos-ff-page")) h.classList.add("andos-ff-page"); __p16Metas("#000000"); }
+    else if (h.classList.contains("andos-ff-page")) h.classList.remove("andos-ff-page");
   }
   /* Status engine wrap: after every engine pass (same task, before paint) force FF meta.
      Engine lives in andos4 and loads before p2, so it exists at init; retry loop is a
@@ -951,7 +961,7 @@ try {
     var __p16Watermark = 0;
     var __p16Int = setInterval(function () { if (__p16WrapStatus() || ++__p16Watermark > 25) clearInterval(__p16Int); }, 200);
   }
-  setInterval(function () { try { if (document.documentElement.classList.contains("andon-ff-page")) __p16Metas("#000000"); } catch (e) {} }, 150);
+  setInterval(function () { try { if (document.documentElement.classList.contains("andos-ff-page")) __p16Metas("#000000"); } catch (e) {} }, 150);
 
   function __p16Snapshot() {
     var m = __p16Main(); if (!m) return null;
@@ -1013,8 +1023,8 @@ try {
     var targetFF = String(e) === "plans" && String(t.service || "").toLowerCase() === "freefire";
     if (__p16Busy) __p16Cleanup(); /* rapid tap: finish previous transition instantly */
     var snap = __p16Reduced ? null : __p16Snapshot();
-    if (targetFF) { document.documentElement.classList.add("andon-ff-page"); __p16Metas("#000000"); }
-    else document.documentElement.classList.remove("andon-ff-page");
+    if (targetFF) { document.documentElement.classList.add("andos-ff-page"); __p16Metas("#000000"); }
+    else document.documentElement.classList.remove("andos-ff-page");
     var r = __p16NavOrig(e, t);
     /* settle status color synchronously (before first paint of new page) */
     try { var __apply = null; try { __apply = __andonApplyStatus; } catch (err) { __apply = W.__andonApplyStatus; } if (typeof __apply === "function") __apply(); } catch (err) {}
@@ -1027,7 +1037,6 @@ try {
   };
   __p16ReconcileFF();
   setTimeout(__p16ReconcileFF, 800);
-  p2log("P16 transitions+FF-black installed");
-} catch (e) { try { p2log("P16 FAIL " + e.message); } catch (_) {} }
-
+  __p16Log("P16 transitions+FF-black installed");
+} catch (e) { try { __p16Log("P16 FAIL " + e.message); } catch (_) {} }
 })();
