@@ -797,5 +797,46 @@ html:has(#appSplashOverlay),html:has(#appSplashOverlay) body,html:has(#appSplash
 <script src="/assets/js/morph-rt.e94632e1.js"></script>
 <script src="./assets/js/p2-overrides.dc02d98f.js"></script>
 <!-- andos-deploy-probe: github-api-edit -->
+<script id="andos-idle-prefetch">
+/* Login-first idle prefetch: login screen light rahe iske liye heavy assets turant NAHI mangte.
+   Gate (yuvaGate) dikhe ya page load ho jaaye to browser idle time par Home ke critical photos
+   background me cache kar do — taaki Home khulte hi ready mile. saveData/2G par bilkul skip. */
+(function () {
+  var PREFETCH = [
+    'https://cdn.jsdelivr.net/gh/CIDHARIOM/ANDOS-VS-0.172.1919@main/assets/photos/hero-anniversary-a.jpg',
+    '/assets/photos/ff-storm-01.webp',
+    '/assets/photos/ff-winter-2026/slide-01.webp',
+    '/assets/ff-logo/ff-winter-banner.webp'
+  ];
+  var done = false;
+  function slowConn() {
+    var c = navigator.connection;
+    return !!(c && (c.saveData || /(^|\b)(slow-2g|2g)$/.test(c.effectiveType || '')));
+  }
+  function gateVisible() {
+    var g = document.getElementById('yuvaGate');
+    if (!g) return false;
+    var cs = window.getComputedStyle(g);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && g.getClientRects().length > 0;
+  }
+  function run() {
+    if (done) return;
+    done = true;
+    if (slowConn() || document.hidden || !navigator.onLine) return;
+    PREFETCH.forEach(function (u) { try { fetch(u, { credentials: 'same-origin', priority: 'low' }).catch(function () {}); } catch (e) {} });
+  }
+  function schedule() {
+    if (done) return;
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+    else setTimeout(run, 2500);
+  }
+  try {
+    var mo = new MutationObserver(function () { if (gateVisible()) { mo.disconnect(); schedule(); } });
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    setTimeout(function () { try { mo.disconnect(); } catch (e) {} }, 20000);
+  } catch (e) {}
+  window.addEventListener('load', function () { setTimeout(schedule, 1500); });
+})();
+</script>
 </body>
 </html>
