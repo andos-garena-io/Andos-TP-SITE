@@ -1082,56 +1082,57 @@ try {
   } catch (e) {}
 })();
 
-/* ================= P18: YouTube-style auto-hide bottom nav (sub-pages) =================
-   MAIN tabs (NAV_ROOT_TABS + account) par nav HAMESHA visible.
-   Non-main pages par: neeche scroll (accum >=14px) -> nav slide down out,
-   upar scroll (accum >=10px) -> wapas. Top zone (<=16px) hamesha visible.
-   GPU-only transform; passive capture scroll + rAF throttle; hysteresis
-   deadzone; route change par visible reset. Reduced-motion CSS me instant.
-   Scroller resolution app-ki-gehri chain hai (section -> main -> window,
-   jaise __p2ScrollTop): event.target par bharosa NAHI — FF story-rail jaise
-   horizontal inner scrollers ke events page-scroll samajh liye jayen to
-   galat top-zone unhide hota tha (live-proven). */
+/* ================= P18 (rebuild): SCROLL-LINKED auto-hide bottom nav =================
+   Design: nav position = f(scroll) har frame, koi transition/class nhi.
+   State <html> par CSS-var (--andon-nav-y) me rehta hai — render() #app ko
+   morph karta hai (nav usi subtree me hai) aur Idiomorph nav ke classes
+   strip kar deta tha (live-proven: forced render par hidden class gayab).
+   <html> morph target kabhi nahi, isliye ye design morph/recreation-proof.
+   MAIN tabs par hidePx hamesha 0. Reduced-motion par binary instant jump. */
 (function () {
   var W = window;
   var MAIN = { home: 1, categories: 1, orders: 1, wallet: 1, profile: 1, account: 1 };
-  var nav = null, ticking = false, lastY = -1, downAcc = 0, upAcc = 0, navAnimT = null;
-  var lastPage = null, hiddenState = false;
-  var pageScroller = null, scrollerPage = null;
+  var ticking = false, lastY = -1, hidePx = 0, writtenPx = -1, gone = false;
+  var downAcc = 0, upAcc = 0;
+  var lastPage = null, pageScroller = null, scrollerPage = null, maxHide = 0;
+  var reduced = false;
+  try {
+    var rmq = W.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced = !!rmq.matches;
+    if (rmq.addEventListener) rmq.addEventListener("change", function (e) { reduced = !!e.matches; });
+  } catch (_) {}
   function curPage() {
     try { if (typeof cur === "function") { var c = cur(); if (c) return String(c); } } catch (_) {}
     try { return document.documentElement.getAttribute("data-andos-page") || ""; } catch (_) { return ""; }
   }
-  function resolveNav() {
+  function measureMax() {
     try {
-      if (!nav || !document.contains(nav)) {
-        var n = document.getElementById("bottomNav");
-        if (n && n !== nav && hiddenState) { n.classList.add("andon-nav-hidden"); n.classList.add("andon-nav-anim"); }
-        nav = n;
-      }
-    } catch (_) {}
-    return nav;
+      var n = document.getElementById("bottomNav");
+      if (!n) return 0;
+      var h = n.offsetHeight || 0;
+      if (!h) { var r = n.getBoundingClientRect(); h = r ? r.height : 0; }
+      return h > 0 ? Math.ceil(h) : 0;
+    } catch (_) { return 0; }
   }
-  function setHidden(h) {
-    var was = hiddenState;
-    hiddenState = !!h;
-    var n = resolveNav(); if (!n) return;
-    try {
-      if (h) { if (!n.classList.contains("andon-nav-hidden")) n.classList.add("andon-nav-hidden"); }
-      else if (n.classList.contains("andon-nav-hidden")) n.classList.remove("andon-nav-hidden");
-      /* P18.1 ultra-smooth: animation ke dauraan backdrop-blur band (raster
-         cost kaat) — bg ~95% opaque hai isliye visual snap dikhta nahi. */
-      if (was !== hiddenState) {
-        n.classList.add("andon-nav-anim");
-        if (navAnimT) { clearTimeout(navAnimT); navAnimT = null; }
-        navAnimT = setTimeout(function () {
-          navAnimT = null;
-          try { var nn = resolveNav(); if (nn) nn.classList.remove("andon-nav-anim"); } catch (_) {}
-        }, 280);
-      }
-    } catch (_) {}
+  function applyPx() {
+    var v = Math.round(hidePx);
+    if (v !== writtenPx) {
+      writtenPx = v;
+      try { document.documentElement.style.setProperty("--andon-nav-y", v + "px"); } catch (_) {}
+    }
+    var g = maxHide > 0 && hidePx >= maxHide - 1;
+    if (g !== gone) {
+      gone = g;
+      try {
+        if (g) document.documentElement.setAttribute("data-andos-nav-gone", "1");
+        else document.documentElement.removeAttribute("data-andos-nav-gone");
+      } catch (_) {}
+    }
   }
-  function resetTrackers() { downAcc = 0; upAcc = 0; lastY = -1; pageScroller = null; scrollerPage = null; }
+  function resetTrackers() {
+    lastY = -1; hidePx = 0; downAcc = 0; upAcc = 0;
+    pageScroller = null; scrollerPage = null; maxHide = 0;
+  }
   function resolveScroller(page) {
     try {
       var sec = page && document.querySelector('.page-section[data-sec="' + page + '"]');
@@ -1153,24 +1154,37 @@ try {
     ticking = false;
     var page = curPage();
     if (page !== lastPage) { lastPage = page; resetTrackers(); }
-    if (MAIN[page]) { if (hiddenState) setHidden(false); else resolveNav(); return; }
+    if (MAIN[page]) { hidePx = 0; applyPx(); return; }
+    if (!maxHide) maxHide = measureMax();
     var y = readY(page);
-    if (lastY < 0) { lastY = y; if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); } return; }
-    var dy = y - lastY; lastY = y;
-    if (y <= 16) { downAcc = 0; upAcc = 0; if (hiddenState) setHidden(false); return; }
-    if (dy > 1) { downAcc += dy; upAcc = 0; if (downAcc >= 14 && !hiddenState) setHidden(true); }
-    else if (dy < -1) { upAcc += -dy; downAcc = 0; if (upAcc >= 10 && hiddenState) setHidden(false); }
+    if (y <= 16) { hidePx = 0; downAcc = 0; upAcc = 0; lastY = y; applyPx(); return; }
+    if (lastY < 0) { lastY = y; applyPx(); return; }
+    var dy = y - lastY;
+    if (dy > 1 || dy < -1) {
+      lastY = y;
+      if (reduced) {
+        if (dy > 0) { downAcc += dy; upAcc = 0; if (downAcc >= 14) hidePx = maxHide; }
+        else { upAcc += -dy; downAcc = 0; if (upAcc >= 10) hidePx = 0; }
+      } else {
+        if (dy > 0) { downAcc += dy; upAcc = 0; } else { upAcc += -dy; downAcc = 0; }
+        var nh = hidePx + dy;
+        if (nh < 0) nh = 0; else if (maxHide && nh > maxHide) nh = maxHide;
+        hidePx = nh;
+      }
+    }
+    applyPx();
   }
   function onScroll() {
     if (!ticking) { ticking = true; W.requestAnimationFrame(onFrame); }
   }
   try {
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    W.addEventListener("resize", function () { maxHide = 0; }, { passive: true });
     new MutationObserver(function () {
       var p = curPage();
-      if (p !== lastPage) { lastPage = p; resetTrackers(); setHidden(false); }
+      if (p !== lastPage) { lastPage = p; resetTrackers(); applyPx(); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-andos-page"] });
     lastPage = curPage();
-    resolveNav();
+    applyPx();
   } catch (_) {}
 })();

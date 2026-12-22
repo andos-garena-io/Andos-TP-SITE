@@ -190,10 +190,7 @@ html.andos-ff-page body,html[data-andos-page="plans"]:has(.ff-ps-hero-wrap) body
 .ff-story-rail img{aspect-ratio:16/9;object-fit:cover}
 /* P17: bottom-nav turant tap feedback (300ms delay/zoom-pause khatm) */
 #bottomNav .bnav-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-/* P18: auto-hide bottom nav (sirf non-main pages; JS class toggle karta hai).
-   GPU-only transform transition; reduced-motion me instant. */
-#bottomNav{transition:transform 240ms cubic-bezier(0.22,1,0.36,1);will-change:transform}
-#bottomNav.andon-nav-hidden{transform:translate3d(0,calc(100% + env(safe-area-inset-bottom,0px)),0);pointer-events:none}
-@media (prefers-reduced-motion:reduce){#bottomNav{transition:none!important}}
-/* P18.1: hide/show animation ke dauraan backdrop-blur OFF (ultra-smooth raster) */
-#bottomNav.andon-nav-anim{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* P18 (rebuild): scroll-linked nav hide. Sirf transform var se — koi transition
+   nahi, koi class-state nahi (morph class-strip se immune, html var par state). */
+#bottomNav{transform:translate3d(0,var(--andon-nav-y,0px),0);will-change:transform}
+html[data-andos-nav-gone="1"] #bottomNav{pointer-events:none}
