@@ -931,13 +931,17 @@ try {
   function __p16Sig() {
     var svc = "";
     try { svc = String(typeof selectedService !== "undefined" ? selectedService : ""); } catch (e) {}
-    return __p16Cur() + "|" + svc + "|" + (document.getElementById("ffPsBanner") ? "F" : "-");
+    return __p16Cur() + "|" + svc + "|" + (__p16IsFF() ? "F" : "-");
   }
   function __p16Metas(color) {
     var ms = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < ms.length; i++) { if (ms[i].getAttribute("content") !== color) ms[i].setAttribute("content", color); }
   }
-  function __p16IsFF() { return !!document.getElementById("ffPsBanner"); }
+  function __p16IsFF() {
+    var b = document.getElementById("ffPsBanner");
+    if (!b) return false;
+    try { var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; }
+  } /* rect check: slider keeps hidden plans section (stale banner) in DOM after close */
   function __p16ReconcileFF() {
     var on = __p16IsFF(), h = document.documentElement;
     if (on) { if (!h.classList.contains("andos-ff-page")) h.classList.add("andos-ff-page"); __p16Metas("#000000"); }
@@ -962,6 +966,14 @@ try {
     var __p16Int = setInterval(function () { if (__p16WrapStatus() || ++__p16Watermark > 25) clearInterval(__p16Int); }, 200);
   }
   setInterval(function () { try { if (document.documentElement.classList.contains("andos-ff-page")) __p16Metas("#000000"); } catch (e) {} }, 150);
+  /* MutationObserver backstop: engine may hold __andonApplyStatus as a lexical binding
+     (unwrappable); observer corrections run as microtasks, before the next paint. */
+  function __p16AssertFFMeta() { try { if (document.documentElement.classList.contains("'+FF+'")) __p16Metas("#000000"); } catch (e) {} }
+  try {
+    var __p16MetaObs = new MutationObserver(__p16AssertFFMeta);
+    var __p16MetaNodes = document.querySelectorAll('meta[name="theme-color"]');
+    for (var __mi = 0; __mi < __p16MetaNodes.length; __mi++) __p16MetaObs.observe(__p16MetaNodes[__mi], { attributes: true, attributeFilter: ["content"] });
+  } catch (e) {}
 
   function __p16Snapshot() {
     var m = __p16Main(); if (!m) return null;
