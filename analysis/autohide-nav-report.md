@@ -138,3 +138,6 @@ CSS cascade audit saaf nikla: koi competing transition/display/visibility rule n
 - ⚠️ Verification localhost par hua exact repo bytes par kyunki is waqt `andon.space` DNS par NXDOMAIN de raha hai (Google + Cloudflare DoH dono, zone delegation gayab — registrar side issue lagta hai, code nahi). Vercel deployment READY/PROMOTED hai aur alias assigned hai; DNS restore hote hi wahi build live hoga. Registrar (GoDaddy/Tucows) par domain NS check karna hoga.
 
 Screenshots: `analysis/autohide-nav/p18r-ff-hidden.png`, `p18r-ff-partial.png`, `p18r-ff-visible.png`, `p18r-bgmi-hidden.png`.
+
+### Correction note (DNS spelling)
+Issue #7 ke DNS paragraph me meri spelling typo thi — domain **`andon.space`** hai (ANDO+S), maine `andon.space` query kiya tha. Sahi domain par dobara verify karne par bhi halat wahi mili: Google DNS + Cloudflare (1.1.1.1) dono `andon.space` par **NXDOMAIN (Status 3, registry authority)**, RDAP 404 "registry reserved", aur Cloudflare account par zone not found. Matlab domain is waqt registry level par delegated nahi hai — ye registrar-side masla hai (expiry/hold check karna hoga jahan domain kharida tha). Code/deploy side se kuch pending nahi: deployment READY/PROMOTED, alias assigned.
