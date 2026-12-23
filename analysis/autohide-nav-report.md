@@ -141,3 +141,25 @@ Screenshots: `analysis/autohide-nav/p18r-ff-hidden.png`, `p18r-ff-partial.png`, 
 
 ### Correction note (DNS spelling)
 Issue #7 ke DNS paragraph me meri spelling typo thi — domain **`andon.space`** hai (ANDO+S), maine `andon.space` query kiya tha. Sahi domain par dobara verify karne par bhi halat wahi mili: Google DNS + Cloudflare (1.1.1.1) dono `andon.space` par **NXDOMAIN (Status 3, registry authority)**, RDAP 404 "registry reserved", aur Cloudflare account par zone not found. Matlab domain is waqt registry level par delegated nahi hai — ye registrar-side masla hai (expiry/hold check karna hoga jahan domain kharida tha). Code/deploy side se kuch pending nahi: deployment READY/PROMOTED, alias assigned.
+
+---
+
+## 8. P18 v3 (2026-12-22, round 4) — compositor transition design
+
+User feedback: "nav ka hide hona smooth chahiye, abhi feel nahi aa raha." Do kaaran mile:
+1. `andon.space` DNS abhi bhi NXDOMAIN hai (registry level, triple-resolver verified) — phone/PWA par naya build pahuncha hi nahi, purana SW-cached build chal raha tha.
+2. v2 scroll-linked design me JS har frame CSS-var likhta tha; FF page ke canvas/rail longtasks (~100ms) par ye updates ruk-jump karte the — monotonic hone ke bawajood feel steppy tha.
+
+**v3 change:** JS sirf direction confirm hone par `<html data-andos-nav-hidden="1">` flip karta hai (down ≥24px hide, up ≥10px show, top ≤16px visible, seed-deep instant-jump case barkarar, MAIN tabs hamesha visible). Motion ab browser compositor thread par CSS transition se chalti hai: `transform 300ms cubic-bezier(0.22,1,0.36,1)`, hidden state `translate3d(0,calc(100% + safe-area),0)` + `pointer-events:none`. State html attribute par hi hai isliye morph class-strip se immunity barkarar. backdrop-filter constant. Reduced-motion par `transition:none` (instant). Per-frame JS style writes zero.
+
+**Frame-by-frame proof (probe37, 390×844, 4× CPU):**
+- Hide transition ty sequence: `[15,29,39,47,52,56,59,61,62,63,64]` — 11 distinct values, monotonic, ~300ms ease-out, worst sample gap 17ms.
+- Morph mid-transition (hide ke ~120ms baad forced render, morphDelta=1): tyAtMorph=59, minAfter=59 — koi snap-back nahi, settle 65.
+- Settled-hidden + render: ty=65 barkarar (attr=1).
+- Show transition: `[50,37,26,18,13,9,6,4,3,2,1,0]` — 12 distinct, monotonic.
+- Route reset (home) ty=0; home scroll par ty=0; RM: values sirf `{0,65}`, transitionDuration `0s`.
+- Console: 1 external-resource 403 (pre-existing hotlink/resource, nav se unrelated).
+
+**Ship:** commit `eb50b40`, p2 JS `1e74cce5` / CSS `24b9b53f`, build VERIFY 0 drift + scan PASS. Deploy `dpl_82hgmJ6qeGapYcdyHbp8cd9HcTvD` READY/PROMOTED (alias andos.space). ⚠️ Live domain abhi bhi NXDOMAIN hai (registrar-side) — DNS restore hote hi yehi build live hoga; phone par naya build ke liye PWA ko poora band karke dobara kholna hoga (SW cached index purane hashes rakhta hai).
+
+Screenshots: `analysis/autohide-nav/p18v3-ff-visible.png`, `p18v3-ff-hidden.png`.
