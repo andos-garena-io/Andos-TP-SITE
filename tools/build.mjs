@@ -18,8 +18,8 @@ const liveHash = (p) => (basename(p).match(/\.([a-f0-9]{8})\.(js|css)$/) || [])[
 
 const TARGETS = [
   { name: 'morph-rt', kind: 'js', parts: ['src/morph/vendor-idiomorph.min.js', 'src/morph/helper.js'], join: '\n', live: 'assets/js/morph-rt.8e32f40e.js' },
-  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.269eea29.js' },
-  { name: 'p2-overrides-css', kind: 'css', parts: ['src/p2-overrides.css'], join: '', live: 'assets/css/p2-overrides.96b885cd.css' },
+  { name: 'p2-overrides', kind: 'js', parts: ['src/p2-overrides.js'], join: '', live: 'assets/js/p2-overrides.1e74cce5.js' },
+  { name: 'p2-overrides-css', kind: 'css', parts: ['src/p2-overrides.css'], join: '', live: 'assets/css/p2-overrides.24b9b53f.css' },
   /* tailwind-tw: parts = committed generated CSS (regen tools/tailwind.config.cjs se) */
   { name: 'tailwind-tw', kind: 'css', parts: ['src/tailwind.generated.css'], join: '', live: 'assets/css/tailwind-tw.e621cd4a.css' }
 ];
