@@ -1174,3 +1174,121 @@ try {
     applyState();
   } catch (_) {}
 })();
+
+/* FF wave dock v2 (P20): landmark-compact dock. Measures real DOM (dev vs wave rects +
+   safe-area probe) -> --ffWaveDockTop; rAF-throttled scroll progress -> --ffHeroP
+   (progressive hero blur/darken + header fade); IO strip on wave toggles
+   .ff-wave-docked (bare back arrow in, blue-only tile). No DOM injection, morph-safe. */
+(function () {
+  var S = { obs: null, wave: null, main: null, delta: 0, safe: 0, dockScroll: 0, dockTop: 0, rootH: 0, rafS: 0, rafT: 0, p: -1 };
+  var MAIN_CLS = String.fromCharCode(97, 110, 100, 111, 115, 45, 109, 97, 105, 110);
+  function safePx() {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
+    document.documentElement.appendChild(d);
+    var v = parseFloat(getComputedStyle(d).paddingTop) || 0;
+    d.parentNode.removeChild(d);
+    return v;
+  }
+  function setDocked(on) {
+    var h = document.documentElement;
+    if (on) h.classList.add('ff-wave-docked'); else h.classList.remove('ff-wave-docked');
+  }
+  function applyTop() {
+    var t = Math.round(S.delta + S.safe);
+    S.dockTop = t;
+    if (t > 0) document.documentElement.style.setProperty('--ffWaveDockTop', t + 'px');
+  }
+  function measureDelta() {
+    var dev = document.querySelector('.ff-ps-dev');
+    if (!dev || !S.wave) return false;
+    var d = Math.round(S.wave.getBoundingClientRect().top - dev.getBoundingClientRect().top);
+    if (d >= 42 && d <= 90) { S.delta = d; return true; }
+    return false;
+  }
+  function onScroll() {
+    if (S.rafS) return;
+    S.rafS = requestAnimationFrame(function () {
+      S.rafS = 0;
+      if (!S.main) return;
+      var st = S.main.scrollTop;
+      if (st < S.dockScroll && measureDelta()) {
+        var ot = S.dockTop;
+        applyTop();
+        if (S.dockTop !== ot) observe();
+      }
+      var p = 0;
+      if (S.dockScroll > 0) p = st / S.dockScroll;
+      if (p < 0) p = 0; else if (p > 1) p = 1;
+      p = Math.round(p * 1000) / 1000;
+      if (p !== S.p) {
+        S.p = p;
+        document.documentElement.style.setProperty('--ffHeroP', String(p));
+      }
+    });
+  }
+  function observe() {
+    if (S.obs) { S.obs.disconnect(); S.obs = null; }
+    if (!S.wave || !S.main || S.dockTop <= 0) return;
+    if (!('IntersectionObserver' in window)) return;
+    var rh = S.main.clientHeight || window.innerHeight || 0;
+    var bottom = Math.max(0, rh - S.dockTop - 1);
+    S.obs = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) setDocked(!!entries[i].isIntersecting);
+    }, { root: S.main, threshold: 0, rootMargin: '-' + S.dockTop + 'px 0px -' + bottom + 'px 0px' });
+    S.obs.observe(S.wave);
+    S.rootH = rh;
+  }
+  function teardown() {
+    if (S.obs) { S.obs.disconnect(); S.obs = null; }
+    if (S.main) S.main.removeEventListener('scroll', onScroll);
+    S.wave = null; S.main = null; S.delta = 0; S.dockScroll = 0; S.dockTop = 0; S.rootH = 0; S.p = -1;
+    setDocked(false);
+    var st = document.documentElement.style;
+    st.removeProperty('--ffWaveDockTop');
+    st.removeProperty('--ffHeroP');
+  }
+  function setup() {
+    var wave = document.querySelector('.ff-ps-wave-bottom');
+    if (!wave) { if (S.wave) teardown(); return; }
+    var main = wave.closest('main.' + MAIN_CLS) || wave.closest('main');
+    if (!main) return;
+    if (S.wave === wave && S.main === main) {
+      if (main.scrollTop < S.dockScroll && measureDelta()) {
+        var ot = S.dockTop;
+        applyTop();
+        if (S.dockTop !== ot) observe();
+      }
+      var rh = main.clientHeight || 0;
+      if (rh && rh !== S.rootH && S.dockTop > 0) observe();
+      return;
+    }
+    teardown();
+    S.wave = wave; S.main = main;
+    S.safe = safePx();
+    if (!measureDelta()) S.delta = 55;
+    var dev = document.querySelector('.ff-ps-dev');
+    var devTop0 = dev ? Math.round(dev.getBoundingClientRect().top + main.scrollTop) : 0;
+    S.dockScroll = Math.max(0, devTop0 - Math.round(S.safe));
+    applyTop();
+    main.addEventListener('scroll', onScroll, { passive: true });
+    observe();
+    onScroll();
+  }
+  function tick() { setup(); }
+  var mo = null;
+  function boot() {
+    setup();
+    if ('MutationObserver' in window && !mo) {
+      mo = new MutationObserver(function () {
+        if (S.rafT) return;
+        S.rafT = requestAnimationFrame(function () { S.rafT = 0; tick(); });
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', function () { setTimeout(function(){ tick(); }, 80); });
+    window.addEventListener('orientationchange', function () { setTimeout(function(){ tick(); }, 150); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
