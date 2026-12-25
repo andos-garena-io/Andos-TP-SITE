@@ -8,7 +8,7 @@
  *  - API / Auth / Firestore / Workers / payments: hamesha network-only (strict bypass, kabhi cache nahi)
  *  - Install par koi heavy precache nahi — sirf chhote app icons. Baaki sab "cache as you visit".
  */
-const CACHE_VERSION = 'v43';
+const CACHE_VERSION = 'v44';
 const STATIC_CACHE = 'andos-static-' + CACHE_VERSION; // hashed JS/CSS (cache-first) + baki static (SWR)
 const IMG_CACHE = 'andos-img-' + CACHE_VERSION; // photos / icons (SWR)
 const FONT_CACHE = 'andos-font-' + CACHE_VERSION; // Google Fonts CSS + woff2 (SWR)
@@ -104,6 +104,7 @@ self.addEventListener('activate', (event) => {
     } catch (e) {}
 
     // 2. Immediately claim control of all open tabs & installed standalone PWA windows
+    try { const hc = await caches.open(HTML_CACHE); const reqs = await hc.keys(); await Promise.all(reqs.map((r) => hc.delete(r))); } catch (e) {}
     await self.clients.claim();
   })().then(() => {
     // 3. Fire AFTER `activate` resolves to `'activated'` so `fetch` event dispatch NEVER deadlocks!
