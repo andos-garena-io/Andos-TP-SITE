@@ -8,7 +8,7 @@
  *  - API / Auth / Firestore / Workers / payments: hamesha network-only (strict bypass, kabhi cache nahi)
  *  - Install par koi heavy precache nahi — sirf chhote app icons. Baaki sab "cache as you visit".
  */
-const CACHE_VERSION = 'v48';
+const CACHE_VERSION = 'v46';
 const STATIC_CACHE = 'andos-static-' + CACHE_VERSION; // hashed JS/CSS (cache-first) + baki static (SWR)
 const IMG_CACHE = 'andos-img-' + CACHE_VERSION; // photos / icons (SWR)
 const FONT_CACHE = 'andos-font-' + CACHE_VERSION; // Google Fonts CSS + woff2 (SWR)
