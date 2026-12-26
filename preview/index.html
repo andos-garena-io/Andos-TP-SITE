@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#07070f">
+<title>ANDOS Preview Lab — Experimental Environment</title>
+<link rel="icon" href="https://andos.space/favicon.ico?v=3">
+<link rel="stylesheet" href="./assets/preview.css">
+</head>
+<body>
+<header class="pv-topbar">
+  <div class="pv-wrap pv-topbar-inner">
+    <div class="pv-brand">
+      <span class="pv-badge">PREVIEW</span>
+      <span class="pv-brand-name">ANDOS Preview Lab</span>
+    </div>
+    <nav class="pv-nav" aria-label="Preview navigation">
+      <a href="https://andos.space/" class="pv-nav-link">← Production</a>
+      <a href="./" class="pv-nav-link is-active">Lab Home</a>
+      <a href="#components" class="pv-nav-link">Components</a>
+      <a href="#responsive" class="pv-nav-link">Responsive</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pv-wrap">
+  <section class="pv-hero">
+    <p class="pv-eyebrow">Isolated experimental environment · does not affect production</p>
+    <h1>Design, test, and iterate here.<br>Ship to production only on approval.</h1>
+    <p class="pv-lede">
+      This is a real working preview — not a screenshot. Every component below is live code
+      you can resize, click, and inspect. Production at <a href="https://andos.space/">andos.space</a> stays untouched.
+    </p>
+    <div class="pv-hero-actions">
+      <a class="pv-btn pv-btn-primary" href="#components">Try components ↓</a>
+      <a class="pv-btn pv-btn-ghost" href="https://andos.space/">Back to production</a>
+    </div>
+    <dl class="pv-status">
+      <div><dt>Environment</dt><dd>Preview (isolated)</dd></div>
+      <div><dt>Production</dt><dd><a href="https://andos.space/">andos.space</a> — untouched</dd></div>
+      <div><dt>Cache</dt><dd>no-store · service worker bypassed</dd></div>
+      <div><dt>Indexing</dt><dd>noindex · robots disallow</dd></div>
+    </dl>
+  </section>
+
+  <section id="components" class="pv-section">
+    <h2>Component playground</h2>
+    <p class="pv-section-sub">Live interactive components. Resize the browser to test responsiveness.</p>
+
+    <div class="pv-grid">
+      <article class="pv-card">
+        <h3>Buttons</h3>
+        <div class="pv-row">
+          <button class="pv-btn pv-btn-primary" type="button">Primary</button>
+          <button class="pv-btn pv-btn-ghost" type="button">Ghost</button>
+          <button class="pv-btn pv-btn-danger" type="button">Danger</button>
+        </div>
+        <p class="pv-note">Hover, focus, and disabled states are all wired.</p>
+      </article>
+
+      <article class="pv-card">
+        <h3>Tabs</h3>
+        <div class="pv-tabs" role="tablist" aria-label="Demo tabs">
+          <button class="pv-tab is-active" role="tab" aria-selected="true" data-tab="t1">Overview</button>
+          <button class="pv-tab" role="tab" aria-selected="false" data-tab="t2">Details</button>
+          <button class="pv-tab" role="tab" aria-selected="false" data-tab="t3">Activity</button>
+        </div>
+        <div class="pv-tabpanel is-active" id="t1">Overview panel — live tab switching via preview.js.</div>
+        <div class="pv-tabpanel" id="t2">Details panel — each tab is a separate live region.</div>
+        <div class="pv-tabpanel" id="t3">Activity panel — no production data is touched here.</div>
+      </article>
+
+      <article class="pv-card">
+        <h3>Form (preview-only)</h3>
+        <form id="pv-form" novalidate>
+          <label for="pv-name">Display name</label>
+          <input id="pv-name" name="name" type="text" placeholder="e.g. Test User" autocomplete="off">
+          <label for="pv-plan">Plan</label>
+          <select id="pv-plan" name="plan">
+            <option>Starter</option>
+            <option>Pro</option>
+            <option>Elite</option>
+          </select>
+          <button class="pv-btn pv-btn-primary" type="submit">Submit (preview only)</button>
+          <p class="pv-form-msg" id="pv-form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+
+      <article class="pv-card">
+        <h3>Toast</h3>
+        <button class="pv-btn pv-btn-ghost" type="button" id="pv-toast-btn">Show toast</button>
+        <div class="pv-toast" id="pv-toast" role="status" aria-live="polite">Preview toast — no production side effects.</div>
+      </article>
+    </div>
+  </section>
+
+  <section id="responsive" class="pv-section">
+    <h2>Responsive test</h2>
+    <p class="pv-section-sub">Resize the window or use device toolbar. Layout uses fluid grids + container queries.</p>
+    <div class="pv-responsive-grid">
+      <div class="pv-rbox"><strong>360px</strong><span>Mobile — single column, stacked actions</span></div>
+      <div class="pv-rbox"><strong>768px</strong><span>Tablet — two columns, wrapped nav</span></div>
+      <div class="pv-rbox"><strong>1280px</strong><span>Desktop — full grid, side-by-side</span></div>
+    </div>
+    <p class="pv-note">Current viewport: <code id="pv-viewport">—</code> · breakpoint: <code id="pv-bp">—</code></p>
+  </section>
+
+  <section class="pv-section">
+    <h2>How this preview works</h2>
+    <ol class="pv-steps">
+      <li>You describe a feature or visual design in natural language.</li>
+      <li>I implement it inside <code>preview/</code> only — production files stay untouched.</li>
+      <li>You open this URL and inspect the real implementation.</li>
+      <li>You give feedback; I refine until it matches your vision.</li>
+      <li>Only after your explicit approval do we discuss moving it to production.</li>
+    </ol>
+    <p class="pv-note">
+      Preview assets live in <code>preview/assets/</code> and are served with <code>no-store</code>.
+      The production service worker bypasses <code>/preview/</code> so you always see fresh code.
+      This page is excluded from search indexing (<code>noindex</code> + <code>robots.txt</code>).
+    </p>
+  </section>
+</main>
+
+<footer class="pv-footer">
+  <div class="pv-wrap">
+    <p>ANDOS Preview Lab · Isolated from production · <a href="https://andos.space/">Return to andos.space</a></p>
+  </div>
+</footer>
+
+<script src="./assets/preview.js" defer></script>
+</body>
+</html>
