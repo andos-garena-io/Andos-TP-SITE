@@ -61,7 +61,9 @@ When the first preview commit was pushed, Vercel created a branch build in the p
 
 When the second commit was pushed after creating `andos-preview-lab`, Vercel also auto-created a **production-target** build in the new project (`dpl_3DugEWybYvfkVF6p3oAbcy8Tn9um`). It had no `andos.space` domain and was not promoted. I canceled it; its final state is `CANCELED`. The existing `andostosites` production project was not changed.
 
-Before pushing further changes, the user should disable automatic Git deployments for `andos-preview-lab` in Vercel **Settings → Git → Deployments** (or use only explicit API staging deployments). The connected Vercel tool does not expose that dashboard setting. This is a required safeguard before routine feature iterations.
+A later documentation-only push (`a75d404`) did **not** create another deployment in `andos-preview-lab` or in the existing production project. The existing production deployment remained `dpl_DDJsA9pKkmLZYwYmrr1Lh2REGkE4` at `43e4a4c`.
+
+For routine iterations, I will explicitly create staging deployments and verify their target and state rather than assuming that a push is safe. If you want pushes to be completely deployment-free, you can also disable automatic Git deployments for `andos-preview-lab` in Vercel **Settings → Git → Deployments**; the connected tool does not expose that dashboard setting.
 
 ## Tests performed
 
