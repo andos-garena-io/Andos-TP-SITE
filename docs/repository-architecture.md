@@ -6,7 +6,7 @@
 
 ## 1. Actual audit scope and limits
 
-I inspected the tracked HTML shells, readable JavaScript/CSS, build and ownership scripts, Vercel configuration, middleware, Telegram serverless handler, Cloudflare Worker source/configuration, PWA files, documentation, and the complete tracked asset inventory. I also checked the current Vercel project, domain, and deployment metadata through the connected Vercel app.
+I parsed every tracked HTML file, syntax-checked every tracked JavaScript/MJS/CJS file, inspected the key readable JavaScript/CSS source files, build and ownership scripts, Vercel configuration, middleware, Telegram serverless handler, Cloudflare Worker source/configuration, PWA files, documentation, and the complete tracked asset inventory. Generated/minified CSS and large bundles were target-inspected rather than manually read line by line. I also checked the current Vercel project, domain, and deployment metadata through the connected Vercel app.
 
 I did **not** claim a line-by-line security audit of every minified/vendor bundle. In particular, the large `andos1`–`andos6` bundles, vendored Idiomorph, and generated Tailwind CSS were checked through references, syntax/build gates, and targeted inspection rather than manually reading every generated line. Images, SVGs, icons, and videos were inventoried by path and size, not content-audited frame by frame.
 
