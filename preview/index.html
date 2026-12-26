@@ -40,7 +40,7 @@
     <dl class="pv-status">
       <div><dt>Environment</dt><dd>Preview (isolated)</dd></div>
       <div><dt>Production</dt><dd><a href="https://andos.space/">andos.space</a> — untouched</dd></div>
-      <div><dt>Cache</dt><dd>no-store · service worker bypassed</dd></div>
+      <div><dt>Cache</dt><dd>no-store · separate origin</dd></div>
       <div><dt>Indexing</dt><dd>noindex · robots disallow</dd></div>
     </dl>
   </section>
@@ -98,7 +98,7 @@
 
   <section id="responsive" class="pv-section">
     <h2>Responsive test</h2>
-    <p class="pv-section-sub">Resize the window or use device toolbar. Layout uses fluid grids + container queries.</p>
+    <p class="pv-section-sub">Resize the window or use device toolbar. Layout uses fluid grids and media queries.</p>
     <div class="pv-responsive-grid">
       <div class="pv-rbox"><strong>360px</strong><span>Mobile — single column, stacked actions</span></div>
       <div class="pv-rbox"><strong>768px</strong><span>Tablet — two columns, wrapped nav</span></div>
@@ -117,9 +117,10 @@
       <li>Only after your explicit approval do we discuss moving it to production.</li>
     </ol>
     <p class="pv-note">
-      Preview assets live in <code>preview/assets/</code> and are served with <code>no-store</code>.
-      The production service worker bypasses <code>/preview/</code> so you always see fresh code.
-      This page is excluded from search indexing (<code>noindex</code> + <code>robots.txt</code>).
+      Preview assets live in <code>preview/assets/</code> and are served with <code>no-store</code>
+      from a separate origin. A same-origin <code>/preview/</code> route is not enabled; enabling one
+      would require an approved production service-worker bypass. This page is excluded from search
+      indexing (<code>noindex</code> + <code>robots.txt</code>).
     </p>
   </section>
 </main>
